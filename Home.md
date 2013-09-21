@@ -1,0 +1,1 @@
+Welcome to the modelica-annex60 wiki!
