@@ -1,13 +1,13 @@
-# Style Guide for the Buildings library
+# Style Guide for the Annex60 library
 
 This page provides a check list that should be used when contributing a new class (model, block, function etc.) to the library. 
 
 
 ## General
-1. Follow the conventions in [Buildings.UsersGuide.Conventions](http://simulationresearch.lbl.gov/modelica/releases/latest/help/Buildings_UsersGuide.html#Buildings.UsersGuide.Conventions).
+1. Follow the conventions described in the Modelica package ```Annex60.UsersGuide.Conventions```.
 1. Partial classes and base classes that are not of interest to the user should be stored in a subdirectory called ```BaseClasses```.
 1. Do not copy sections of code. Use object inheritance.
-1. Implement components of fluid flow systems by extending the partial classes in ```Buildings.Fluid.Interfaces```.
+1. Implement components of fluid flow systems by extending the partial classes in ```Annex60.Fluid.Interfaces```.
 1. Use the full package names when instantiating a class.
 
 ## Type Declarations
@@ -45,7 +45,7 @@ assert(phi>=0, "Relative humidity must not be negative.")
 dp = smooth(1, if V_flow == 0 then 0 else f(V_flow));
   ```
    The problem with this formulation is that for ```V_flow=0```, the derivative is ```dp/dV_flow = 0```. However, the limit ```dp/dV_flow```, as ```|V_flow|``` tends to zero, may be non-zero. Hence, the first derivative has a discontinuity at ```V_flow=0```, which can cause a solver to fail to solve the equation because the ```smooth``` statement declared that the first derivative exists and is continuous.
-1. Make sure that the derivatives of equations are bounded on compact sets. For example, instead of using ```y=sign(x) * sqrt(abs(x))```, approximate the equation with a differentiable function that has a finite derivative near zero. Use functions form ```Buildings.Utilities.Math``` for this approximation.
+1. Make sure that the derivatives of equations are bounded on compact sets. For example, instead of using ```y=sign(x) * sqrt(abs(x))```, approximate the equation with a differentiable function that has a finite derivative near zero. Use functions form ```Annex60.Utilities.Math``` for this approximation.
 1. Whenever possible, a Modelica tool should not have to do numerical differentiation. For example, in Dymola, if your model translation log shows
    ```
 Number of numerical Jacobians: 1
@@ -60,8 +60,8 @@ Hidden.PrintFailureToDifferentiate = true;
 
 ## Functions
 1. Use the ```smoothOrder``` annotation if a function is differentiable.
-1. If a function is invertible, also implement its inverse function and use the ```inverse``` attribute. See ```Buildings.Fluid.BaseClasses.FlowModels``` for an example.
-1. If a model allows a linearized implementation of an equation, then implement the linearized equation in an ```equation``` section and not in the ```algorithm``` section of a ```function```. Otherwise, a symbolic processor cannot invert the linear equation, which can lead to coupled systems of equations. See ```Buildings.Fluid.BaseClasses.FlowModels``` for an example.
+1. If a function is invertible, also implement its inverse function and use the ```inverse``` attribute. See ```Annex60.Fluid.BaseClasses.FlowModels``` for an example.
+1. If a model allows a linearized implementation of an equation, then implement the linearized equation in an ```equation``` section and not in the ```algorithm``` section of a ```function```. Otherwise, a symbolic processor cannot invert the linear equation, which can lead to coupled systems of equations. See ```Annex60.Fluid.BaseClasses.FlowModels``` for an example.
 
 ## Documentation
 1. Add a one-line comment to all parameters and variables, including protected ones.
@@ -108,12 +108,12 @@ To linearize the equation, set <code>linearize=true</code>.
   </table>
 </p>
    ```
-   To include figures, place the figure into a directory in ```Buildings/Resources/Images/``` that has the same name as the full package. For example, use
+   To include figures, place the figure into a directory in ```Annex60/Resources/Images/``` that has the same name as the full package. For example, use
 ```html
 ...
 </p>
 <p align="center">
-<img alt="Image of ..." src="modelica://Buildings/Resources/Images/Fluid/FixedResistances/FixedResistanceDpM.png"/>
+<img alt="Image of ..." src="modelica://Annex60/Resources/Images/Fluid/FixedResistances/FixedResistanceDpM.png"/>
 </p>
 <p>
 ...
@@ -124,15 +124,15 @@ To linearize the equation, set <code>linearize=true</code>.
 1. Start headings with ```<h4>```.
 1. Add hyperlinks to other models using their full name. For example, use 
    ```html
-See <a href="modelica://Buildings.Fluid.Sensors.Density">
-Buildings.Fluid.Sensors.Density</a>.
+See <a href="modelica://Annex60.Fluid.Sensors.Density">
+Annex60.Fluid.Sensors.Density</a>.
    ```
 1. To refer to names of parameters or variables in the documentation and revision sections, use the syntax ```<code>...</code>```. Do not use ```<tt>...</tt>```.
 1. Add a default component name, such as ```annotation(defaultComponentName="senDen", ...``` 
-1. For complex packages, provide a User's Guide, and reference the User's Guide in ```Buildings.UsersGuide```.
+1. For complex packages, provide a User's Guide, and reference the User's Guide in ```Annex60.UsersGuide```.
 1. If anything still needs to be revised, add the string ```fixme``` with a descriptive comment. Prior to a library release, the library will be searched for this string to avoid releasing unfinished code.
 
 ## Unit Tests
 1. Implement at least one unit test for each class and run the unit tests. See [unit test implementation](Unit-Tests).
-1. Use ```Buildings.Utilities.Diagnostics.AssertEquality``` to cause a test to fail if the result is incorrect.
+1. Use ```Annex60.Utilities.Diagnostics.AssertEquality``` to cause a test to fail if the result is incorrect.
 1. Ensure that no unit test requires a numerical Jacobian. If a numerical Jacobian is needed, improve the model.
