@@ -1,6 +1,6 @@
 | Main page                                                    | About                      |
 |:-------------------------------------------------------------|:---------------------------|
-| [Workflow for code changes]/(wiki/Workflow-for-Code-Changes) | Workflow for code changes |
+| [Workflow for code changes](wiki/Workflow-for-Code-Changes)  | Workflow for code changes |
 | [Git information](wiki/Git-Information)                      | How to branch or fork code | 
 | [Bug report](wiki/Bug-Report)                                | How to file a bug report   |
 | [Style guide](wiki/Style-Guide)                              | Style guide and coding conventions that need to be followed to contribute to the library |
