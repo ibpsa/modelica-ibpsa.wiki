@@ -10,7 +10,7 @@ The next sections describe how to run the unit tests.
 ## Software requirements
 
 The scripts require Python 2.6 or 2.7. Python 3.x is not yet supported.
-In addition to ```buildingspy```, the Python packages http://matplotlib.sourceforge.net/ and http://numpy.scipy.org/ are required.
+In addition to ```buildingspy```, the Python packages http://matplotlib.sourceforge.net/ and http://numpy.scipy.org/ are required. Furthermore, the package http://tidy.sourceforge.net/ seems necessary.
 
 
 ## Executing the unit tests
