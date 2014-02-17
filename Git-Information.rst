@@ -33,11 +33,11 @@ account. Next, run
 
 .. code:: bash
 
-    git clone https://github.com/YOUR_LOGIN/modelica-buildings.git
+    git clone https://github.com/YOUR_LOGIN/modelica-annex60.git
     # Make some changes
-    cd modelica-buildings/
+    cd modelica-annex60/
     # Add a remote upstream so that you can get changes from the master branch
-    git remote add upstream https://github.com/lbl-srg/modelica-buildings.git
+    git remote add upstream https://github.com/iea-annex60/modelica-annex60.git
     # Fetch upstream changes, without changing local files
     git fetch upstream
     emacs README.md 
@@ -60,13 +60,13 @@ the ``master``. As an example, we show below how to modify the
 
 .. code:: bash
 
-    git clone https://github.com/lbl-srg/modelica-buildings.git
-      Cloning into 'modelica-buildings'...
+    git clone https://github.com/iea-annex60/modelica-annex60.git
+      Cloning into 'modelica-annex60'...
       remote: Counting objects: 68, done.
       remote: Compressing objects: 100% (35/35), done.
       remote: Total 68 (delta 13), reused 66 (delta 11)
       Unpacking objects: 100% (68/68), done.
-    cd modelica-buildings/
+    cd modelica-annex60/
     git branch
       * master
     git checkout master
@@ -86,7 +86,7 @@ the ``master``. As an example, we show below how to modify the
       Compressing objects: 100% (3/3), done.
       Writing objects: 100% (3/3), 397 bytes, done.
       Total 3 (delta 0), reused 0 (delta 0)
-      To https://github.com/lbl-srg/modelica-buildings.git
+      To https://github.com/iea-annex60/modelica-annex60.git
        * [new branch]      updateReadme -> updateReadme
     echo "Added a second line in updateReadme" >> README.md 
     git commit -m "Updated README.md a second time" README.md 
@@ -98,7 +98,7 @@ the ``master``. As an example, we show below how to modify the
       Compressing objects: 100% (3/3), done.
       Writing objects: 100% (3/3), 384 bytes, done.
       Total 3 (delta 1), reused 0 (delta 0)
-      To https://github.com/lbl-srg/modelica-buildings.git
+      To https://github.com/iea-annex60/modelica-annex60.git
          25b562c..f8f29c5  updateReadme -> updateReadme
 
 Now, through the web interface, we can make a *Pull Request* to have the
@@ -115,7 +115,7 @@ the local repository by typing
 .. code:: bash
 
     git push origin --delete updateReadme
-      To https://github.com/lbl-srg/modelica-buildings.git
+      To https://github.com/iea-annex60/modelica-annex60.git
        - [deleted]         updateReadme
     git branch -D updateReadme
       Deleted branch updateReadme (was f8f29c5).
