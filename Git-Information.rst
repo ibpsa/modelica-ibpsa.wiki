@@ -33,19 +33,19 @@ account. Next, run
 
 .. code:: bash
 
-    git clone https://github.com/YOUR_LOGIN/modelica-annex60.git
-    # Make some changes
-    cd modelica-annex60/
-    # Add a remote upstream so that you can get changes from the master branch
-    git remote add upstream https://github.com/iea-annex60/modelica-annex60.git
-    # Fetch upstream changes, without changing local files
-    git fetch upstream
-    emacs README.md 
-    git commit -m "Made changes to README.md" README.md
-    # Merge the changes from the upstream master (the main repo) with your local files
-    git merge upstream/master
-    # Push the changes to your repository
-    git push
+   git clone https://github.com/YOUR_LOGIN/modelica-annex60.git
+   # Make some changes
+   cd modelica-annex60/
+   # Add a remote upstream so that you can get changes from the master branch
+   git remote add upstream https://github.com/iea-annex60/modelica-annex60.git
+   # Fetch upstream changes, without changing local files
+   git fetch upstream
+   emacs README.md 
+   git commit -m "Made changes to README.md" README.md
+   # Merge the changes from the upstream master (the main repo) with your local files
+   git merge upstream/master
+   # Push the changes to your repository
+   git push
 
 Finally, on the web interface of your account, issue a *Pull Request* so
 that the changes are merged to the ``master`` branch.
@@ -60,46 +60,46 @@ the ``master``. As an example, we show below how to modify the
 
 .. code:: bash
 
-    git clone https://github.com/iea-annex60/modelica-annex60.git
-      Cloning into 'modelica-annex60'...
-      remote: Counting objects: 68, done.
-      remote: Compressing objects: 100% (35/35), done.
-      remote: Total 68 (delta 13), reused 66 (delta 11)
-      Unpacking objects: 100% (68/68), done.
-    cd modelica-annex60/
-    git branch
-      * master
-    git checkout master
-      Already on 'master'
-    git checkout -b updateReadme
-      Switched to a new branch 'updateReadme'
-    git branch
-        master
-      * updateReadme
-    echo "Added a line in updateReadme" >> README.md 
-    git commit -m "Updated README.md" README.md 
-      [updateReadme 25b562c] Updated README.md
-       1 file changed, 1 insertion(+)
-    git push origin updateReadme
-      Counting objects: 5, done.
-      Delta compression using up to 4 threads.
-      Compressing objects: 100% (3/3), done.
-      Writing objects: 100% (3/3), 397 bytes, done.
-      Total 3 (delta 0), reused 0 (delta 0)
-      To https://github.com/iea-annex60/modelica-annex60.git
-       * [new branch]      updateReadme -> updateReadme
-    echo "Added a second line in updateReadme" >> README.md 
-    git commit -m "Updated README.md a second time" README.md 
-      [updateReadme f8f29c5] Updated README.md a second time
-       1 file changed, 1 insertion(+)
-    git push
-      Counting objects: 5, done.
-      Delta compression using up to 4 threads.
-      Compressing objects: 100% (3/3), done.
-      Writing objects: 100% (3/3), 384 bytes, done.
-      Total 3 (delta 1), reused 0 (delta 0)
-      To https://github.com/iea-annex60/modelica-annex60.git
-         25b562c..f8f29c5  updateReadme -> updateReadme
+   git clone https://github.com/iea-annex60/modelica-annex60.git
+     Cloning into 'modelica-annex60'...
+     remote: Counting objects: 68, done.
+     remote: Compressing objects: 100% (35/35), done.
+     remote: Total 68 (delta 13), reused 66 (delta 11)
+     Unpacking objects: 100% (68/68), done.
+   cd modelica-annex60/
+   git branch
+     * master
+   git checkout master
+     Already on 'master'
+   git checkout -b updateReadme
+     Switched to a new branch 'updateReadme'
+   git branch
+       master
+     * updateReadme
+   echo "Added a line in updateReadme" >> README.md 
+   git commit -m "Updated README.md" README.md 
+     [updateReadme 25b562c] Updated README.md
+      1 file changed, 1 insertion(+)
+   git push origin updateReadme
+     Counting objects: 5, done.
+     Delta compression using up to 4 threads.
+     Compressing objects: 100% (3/3), done.
+     Writing objects: 100% (3/3), 397 bytes, done.
+     Total 3 (delta 0), reused 0 (delta 0)
+     To https://github.com/iea-annex60/modelica-annex60.git
+      * [new branch]      updateReadme -> updateReadme
+   echo "Added a second line in updateReadme" >> README.md 
+   git commit -m "Updated README.md a second time" README.md 
+     [updateReadme f8f29c5] Updated README.md a second time
+      1 file changed, 1 insertion(+)
+   git push
+     Counting objects: 5, done.
+     Delta compression using up to 4 threads.
+     Compressing objects: 100% (3/3), done.
+     Writing objects: 100% (3/3), 384 bytes, done.
+     Total 3 (delta 1), reused 0 (delta 0)
+     To https://github.com/iea-annex60/modelica-annex60.git
+        25b562c..f8f29c5  updateReadme -> updateReadme
 
 Now, through the web interface, we can make a *Pull Request* to have the
 changes merged into the ``master``.
@@ -114,9 +114,9 @@ the local repository by typing
 
 .. code:: bash
 
-    git push origin --delete updateReadme
-      To https://github.com/iea-annex60/modelica-annex60.git
-       - [deleted]         updateReadme
-    git branch -D updateReadme
-      Deleted branch updateReadme (was f8f29c5).
+   git push origin --delete updateReadme
+     To https://github.com/iea-annex60/modelica-annex60.git
+      - [deleted]         updateReadme
+   git branch -D updateReadme
+     Deleted branch updateReadme (was f8f29c5).
 
