@@ -9,13 +9,13 @@ development, code changes should be done as follows:
 #. Document your changes on the issue tracker and implement them on the branch. 
    You may want to include in the commit message a string such as ``#17``. 
    This will automatically add a link to the commit from the issue.
-#. When done with the implementation, 
+#. When done with the implementation,
 
- #. merge the latest version from the ``master`` to your branch,
- #. run the unit tests,
- #. make a pull request from your branch to the ``master``,
- #. assign the issue to Michael for review and for merging it the master branch. 
-    (Conversely, Michael will assign his changes for review to someone else.) 
+   #. merge the latest version from the ``master`` to your branch,
+   #. run the unit tests,
+   #. make a pull request from your branch to the ``master``,
+   #. assign the issue to Michael for review and for merging it the master branch. 
+      (Conversely, Michael will assign his changes for review to someone else.) 
 
 #. When reviewing other's code, add your comments on the issue tracker.
 #. If the revisions are reviewed and correct, merge the pull requests to the master, 
