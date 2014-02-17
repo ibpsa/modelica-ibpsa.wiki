@@ -14,8 +14,7 @@ development, code changes should be done as follows:
    #. merge the latest version from the ``master`` to your branch,
    #. run the unit tests,
    #. make a pull request from your branch to the ``master``,
-   #. assign the issue to Michael for review and for merging it the master branch.
-      (Conversely, Michael will assign his changes for review to someone else.) 
+   #. assign the issue to Michael for review and for merging it the master branch. (Conversely, Michael will assign his changes for review to someone else.) 
 
 #. When reviewing other's code, add your comments on the issue tracker.
 #. If the revisions are reviewed and correct, merge the pull requests to the master, 
