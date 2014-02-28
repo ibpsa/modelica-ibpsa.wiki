@@ -8,7 +8,8 @@ General
 -------
 
 1. Follow the conventions in
-   `Annex60.UsersGuide.Conventions <http://simulationresearch.lbl.gov/modelica/releases/latest/help/Annex60_UsersGuide.html#Annex60.UsersGuide.Conventions>`__.
+   `Annex60.UsersGuide.Conventions <http://simulationresearch.lbl.gov/modelica/releases/latest/help/Buildings_UsersGuide.html#Buildings.UsersGuide.Conventions>`__. (This link
+   will be replaced with a link to the Annex library when the first html version is posted.)
 2. Partial classes and base classes that are not of interest to the user
    should be stored in a subdirectory called ``BaseClasses``.
 3. Do not copy sections of code. Use object inheritance.
