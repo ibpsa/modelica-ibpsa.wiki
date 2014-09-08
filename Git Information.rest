@@ -18,6 +18,11 @@ branching model:
 +===============+=================================================================================+
 | master        | Developments are merged into the master branch when they are complete.          |
 +---------------+---------------------------------------------------------------------------------+
+| issues        | To fix issues, open a issue and then make a new branch with the name            |
+|               | ``issueXXX_doc` where ``XXX`` is the number of the issue, and ``doc``           |
+|               | is a descriptive name, such as ``solarCollector`` if this is a bug fix for a    |
+|               | solar collector.                                                                |
++---------------+---------------------------------------------------------------------------------+
 | features      | Features are developed on separate branches that are branched from ``master``.  |
 |               | Feature branches should have a descriptive name, such as ``solarCollector``.    |
 |               | Once a feature is completed, issue a pull request to the ``master`` branch.     |
