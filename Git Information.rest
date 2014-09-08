@@ -75,10 +75,12 @@ that the changes are merged to the ``master`` branch.
 Make changes using a branch of the master branch
 ================================================
 
-To add a new feature, we branch of from the ``master`` branch, add the
+To add a new feature, we open a new ticket, 
+then branch of from the ``master`` branch, add the
 feature, and when it is stable, issue a pull request from the branch to
 the ``master``. As an example, we show below how to modify the
-``README.md`` file using a branch we call ``updateReadme``.
+``README.md`` file. Suppose this is for issue number 10.
+Then, we create a new branch which we call ``issue10_updateReadme``.
 
 .. code:: bash
 
@@ -93,26 +95,26 @@ the ``master``. As an example, we show below how to modify the
       * master
     git checkout master
       Already on 'master'
-    git checkout -b updateReadme
-      Switched to a new branch 'updateReadme'
+    git checkout -b issue10_updateReadme
+      Switched to a new branch 'issue10_updateReadme'
     git branch
         master
-      * updateReadme
-    echo "Added a line in updateReadme" >> README.md 
+      * issue10_updateReadme
+    echo "Added a line in issue10_updateReadme" >> README.md 
     git commit -m "Updated README.md" README.md 
-      [updateReadme 25b562c] Updated README.md
+      [issue10_updateReadme 25b562c] Updated README.md
        1 file changed, 1 insertion(+)
-    git push origin updateReadme
+    git push origin issue10_updateReadme
       Counting objects: 5, done.
       Delta compression using up to 4 threads.
       Compressing objects: 100% (3/3), done.
       Writing objects: 100% (3/3), 397 bytes, done.
       Total 3 (delta 0), reused 0 (delta 0)
       To https://github.com/iea-annex60/modelica-annex60.git
-       * [new branch]      updateReadme -> updateReadme
-    echo "Added a second line in updateReadme" >> README.md 
+       * [new branch]      issue10_updateReadme -> issue10_updateReadme
+    echo "Added a second line in issue10_updateReadme" >> README.md 
     git commit -m "Updated README.md a second time" README.md 
-      [updateReadme f8f29c5] Updated README.md a second time
+      [issue10_updateReadme f8f29c5] Updated README.md a second time
        1 file changed, 1 insertion(+)
     git push
       Counting objects: 5, done.
@@ -121,24 +123,24 @@ the ``master``. As an example, we show below how to modify the
       Writing objects: 100% (3/3), 384 bytes, done.
       Total 3 (delta 1), reused 0 (delta 0)
       To https://github.com/iea-annex60/modelica-annex60.git
-         25b562c..f8f29c5  updateReadme -> updateReadme
+         25b562c..f8f29c5  issue10_updateReadme -> issue10_updateReadme
 
 Now, through the web interface, we can make a *Pull Request* to have the
 changes merged into the ``master``.
 
 Note that in the first push command, we used
-``git push origin updateReadme`` to have the branch pushed to the github
+``git push origin issue10_updateReadme`` to have the branch pushed to the github
 servers.
 
 Once the *Pull Request* is merged into the ``master`` (typically by
-Michael), the branch ``updateReadme`` can be deleted on the server and
+Michael), the branch ``issue10_updateReadme`` can be deleted on the server and
 the local repository by typing
 
 .. code:: bash
 
-    git push origin --delete updateReadme
+    git push origin --delete issue10_updateReadme
       To https://github.com/iea-annex60/modelica-annex60.git
-       - [deleted]         updateReadme
-    git branch -D updateReadme
-      Deleted branch updateReadme (was f8f29c5).
+       - [deleted]         issue10_updateReadme
+    git branch -D issue10_updateReadme
+      Deleted branch issue10_updateReadme (was f8f29c5).
 
