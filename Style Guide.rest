@@ -12,10 +12,12 @@ General
    will be replaced with a link to the Annex library when the first html version is posted.)
 2. Partial classes and base classes that are not of interest to the user
    should be stored in a subdirectory called ``BaseClasses``.
-3. Do not copy sections of code. Use object inheritance.
-4. Implement components of fluid flow systems by extending the partial
+3. Examples and validation models should be in directories such as ``Valves.Examples`` and 
+   ``Valves.Validations``. A script for the regression tests must be added as described below.
+4. Do not copy sections of code. Use object inheritance.
+5. Implement components of fluid flow systems by extending the partial
    classes in ``Annex60.Fluid.Interfaces``.
-5. Use the full package names when instantiating a class.
+6. Use the full package names when instantiating a class.
 
 Type Declarations
 -----------------
