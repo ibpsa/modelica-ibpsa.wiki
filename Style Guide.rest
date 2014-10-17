@@ -137,6 +137,7 @@ Conventions
 5.  The two connectors of a domain that have identical declarations and different icons are usually distinguished by ``_a``, ``_b`` or ``_p``, ``_n``. Examples: ``Flange_a``, ``Flange_b`` or ``HeatPort_a``, ``HeatPort_b``.
 
 These rules are additions to the basic rules above:
+
 6.  Variable names start with the symbol.  Example: ``TSet``, ``T_start``, ``pOut``, ``mFlow_nom`` (and NOT ``setTemperature`` or ``outletPressure`` or ``NomMFlow`` or something like that) 
 7.  If possible and clear, abbreviate sequences to 3 letters for instances.  For long words this is strongly encouraged, for short (4 and 5 letter words) this is not necessary, although it is possible.  Class names do not have to be abbreviated. 
 8.  Each package starts with ``import SI = Modelica.SIunits;`` All variables should be instances of this package. Examples: ``SI.Temperature``, ``SI.MassFlowRate``, ...
