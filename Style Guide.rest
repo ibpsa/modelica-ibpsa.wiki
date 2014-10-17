@@ -127,6 +127,24 @@ Functions
    coupled systems of equations. See
    ``Annex60.Fluid.BaseClasses.FlowModels`` for an example.
 
+Conventions
+-----------
+
+1.  Class and instance names are written in CamelCase (upper and lower case letters), e.g., ``ElectricCurrent``. An underscore is only used at the end of a name to characterize a lower or upper index, e.g., ``pin_a``.
+2.  Class names start always with an upper case letter.
+3.  Instance names, i.e., names of component instances and of variables (with the exception of constants), start usually with a lower case letter with only a few exceptions if this is common sense (such as ``T`` for a temperature variable).  See the table below for examples and exceptions.
+4.  Constant names, i.e., names of variables declared with the "constant" prefix, follow the usual naming conventions (= upper and lower case letters) and start usually with an upper case letter, e.g., UniformGravity, SteadyState.
+5.  The two connectors of a domain that have identical declarations and different icons are usually distinguished by ``_a``, ``_b`` or ``_p``, ``_n``. Examples: ``Flange_a``, ``Flange_b`` or ``HeatPort_a``, ``HeatPort_b``.
+
+These rules are additions to the basic rules above:
+6.  Variable names start with the symbol.  Example: ``TSet``, ``T_start``, ``pOut``, ``mFlow_nom`` (and NOT ``setTemperature`` or ``outletPressure`` or ``NomMFlow`` or something like that) 
+7.  If possible and clear, abbreviate sequences to 3 letters for instances.  For long words this is strongly encouraged, for short (4 and 5 letter words) this is not necessary, although it is possible.  Class names do not have to be abbreviated. 
+8.  Each package starts with ``import SI = Modelica.SIunits;`` All variables should be instances of this package. Examples: ``SI.Temperature``, ``SI.MassFlowRate``, ...
+9.  The Modelica sign convention denotes: flow INTO component is POSITIVE (for mass flow rates, current, etc.)
+You can remember this by a simple rule: modelica components are egoistic: getting something is positive for them. 
+This means for electric power: a positive power at a connection => the object consumes electricity
+10.  Efficiencies and ratios: no unit, no percentage (1 instead of 100%, also called “base 1”) 
+
 Documentation
 -------------
 
@@ -275,4 +293,3 @@ Unit Tests
    test to fail if the result is incorrect.
 3. Ensure that no unit test requires a numerical Jacobian. If a
    numerical Jacobian is needed, improve the model.
-
