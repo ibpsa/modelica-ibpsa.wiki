@@ -163,6 +163,9 @@ Documentation
        <p>
        where <i>a<sub>1</sub></i> is ...
 
+    To denote time derivatives, such as for mass flow rate,
+    use <code>m&#775;</code>.
+
     To refer to parameters of the model, use the format
 
     .. code-block:: html
