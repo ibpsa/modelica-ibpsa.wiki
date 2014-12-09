@@ -127,6 +127,35 @@ Functions
    coupled systems of equations. See
    ``Annex60.Fluid.BaseClasses.FlowModels`` for an example.
 
+Package order
+-------------
+
+1. Packages are sorted alphabetically (with few exceptions) by the 
+   function ``_sort_package_order``. That function is part of BuildingsPy 
+   and is defined in ``buildingspy/development/refactor.py``.
+2. After alphabetical sortating, the following packages (if existent) 
+   are moved to the front:
+
+   .. code-block:: modelica
+
+      Tutorial   
+      UsersGuide
+
+   and the following packages (if existent) are moved to the end:
+
+   .. code-block:: modelica
+
+      Data
+      Types
+      Examples
+      Validation
+      Benchmarks
+      Experimental
+      Interfaces
+      BaseClasses
+      Internal
+      Obsolete
+
 Documentation
 -------------
 
