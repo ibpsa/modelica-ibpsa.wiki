@@ -132,8 +132,14 @@ Package order
 
 1. Packages are first sorted alphabetically by the function 
    ``_sort_package_order``. That function is part of BuildingsPy 
-   and is defined in ``buildingspy/development/refactor.py``.
-2. After alphabetical sorting, the following packages (if existent) 
+   and is called by
+   
+   .. code-block:: python
+
+      import buildingspy.development.refactor as r
+      r.write_package_order(".", True)
+
+2. After alphabetical sorting, the following packages, if they exist, 
    are moved to the front:
 
    .. code-block:: modelica
@@ -141,7 +147,7 @@ Package order
       Tutorial   
       UsersGuide
 
-   and the following packages (if existent) are moved to the end:
+   and the following packages, if they exist, are moved to the end:
 
    .. code-block:: modelica
 
@@ -155,6 +161,9 @@ Package order
       BaseClasses
       Internal
       Obsolete
+
+   The remaining classes are ordered as follows and inserted between the above list: 
+   First, models, blocks and records are listed, then functions, and then packages.
 
 Documentation
 -------------
