@@ -130,8 +130,8 @@ Functions
 Package order
 -------------
 
-1. Packages are sorted alphabetically (with few exceptions) by the 
-   function ``_sort_package_order``. That function is part of BuildingsPy 
+1. Packages are first sorted alphabetically by the function 
+   ``_sort_package_order``. That function is part of BuildingsPy 
    and is defined in ``buildingspy/development/refactor.py``.
 2. After alphabetical sorting, the following packages (if existent) 
    are moved to the front:
