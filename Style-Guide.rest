@@ -215,7 +215,7 @@ Documentation
     .. code-block:: html
        
        <p>
-       <table summary="summary" border="1" cellspacing=0 cellpadding=2 style="border-collapse:collapse;">
+       <table summary="summary" border="1" cellspacing="0" cellpadding="2" style="border-collapse:collapse;">
        <tr><th>Header 1</th>       <th>Header 2</th>     </tr>
        <tr><td>Data 1</td>         <td>Data 2</td>       </tr>
        </table>
