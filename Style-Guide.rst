@@ -12,7 +12,7 @@ General
    will be replaced with a link to the Annex library when the first html version is posted.)
 2. Partial classes and base classes that are not of interest to the user
    should be stored in a subdirectory called ``BaseClasses``.
-3. Examples and validation models should be in directories such as ``Valves.Examples`` and 
+3. Examples and validation models should be in directories such as ``Valves.Examples`` and
    ``Valves.Validations``. A script for the regression tests must be added as described below.
 4. Do not copy sections of code. Use object inheritance.
 5. Implement components of fluid flow systems by extending the partial
@@ -25,12 +25,12 @@ Type Declarations
 #. Declare variables and final parameters that are not of interest to
    users as protected.
 #. Set default parameter values as follows:
-   
+
    #. If a parameter value can range over a large region, do not provide a
       default value. Examples are nominal mass flow rates.
    #. If a parameter value does not vary significantly, provide a default
       by using its start attribute. For example, use
-      
+
       .. code-block:: modelica
 
          parameter Real eps(start=0.8, min=0, max=1, unit="1")
@@ -41,10 +41,10 @@ Type Declarations
 
       .. code-block:: modelica
 
-         parameter Medium.MassFlowRate m_flow_small(min=0) = 1E-4*m_flow_nominal 
+         parameter Medium.MassFlowRate m_flow_small(min=0) = 1E-4*m_flow_nominal
          ...
 
-   #. If a parameter value should not be changed by a user, 
+   #. If a parameter value should not be changed by a user,
       use the ``final`` keyword.
 
 #. For parameters and variables, provide values for the ``min`` and
@@ -110,7 +110,7 @@ Equations and Algorithms
 
     Next, translate the model again to see what functions cannot be
     differentiated symbolically. Then, implement symbolic derivatives for
-    this function. 
+    this function.
     See `implementation of function derivatives <Function-Derivatives>`__.
 
 Functions
@@ -130,21 +130,21 @@ Functions
 Package order
 -------------
 
-1. Packages are first sorted alphabetically by the function 
-   ``_sort_package_order``. That function is part of BuildingsPy 
+1. Packages are first sorted alphabetically by the function
+   ``_sort_package_order``. That function is part of BuildingsPy
    and is called by
-   
+
    .. code-block:: python
 
       import buildingspy.development.refactor as r
       r.write_package_order(".", True)
 
-2. After alphabetical sorting, the following packages, if they exist, 
+2. After alphabetical sorting, the following packages, if they exist,
    are moved to the front:
 
    .. code-block:: modelica
 
-      Tutorial   
+      Tutorial
       UsersGuide
 
    and the following packages, if they exist, are moved to the end:
@@ -162,7 +162,7 @@ Package order
       Internal
       Obsolete
 
-   The remaining classes are ordered as follows and inserted between the above list: 
+   The remaining classes are ordered as follows and inserted between the above list:
    First, models, blocks and records are listed, then functions, and then packages.
 
 Documentation
@@ -175,16 +175,16 @@ Documentation
 
     .. code-block:: modelica
 
-       parameter Modelica.SIunits.Time tau = 60    
-         "Time constant at nominal flow"   
+       parameter Modelica.SIunits.Time tau = 60
+         "Time constant at nominal flow"
          annotation (Dialog(group="Nominal condition"));
 
     or use
 
     .. code-block:: modelica
 
-       parameter Types.Dynamics substanceDynamics=energyDynamics   
-         "Formulation of substance balance"   
+       parameter Types.Dynamics substanceDynamics=energyDynamics
+         "Formulation of substance balance"
          annotation(Evaluate=true, Dialog(tab = "Assumptions", group="Dynamics"));
 
 3.  Add model documentation to the ``info`` section. To document
@@ -213,7 +213,7 @@ Documentation
     To format tables, use
 
     .. code-block:: html
-       
+
        <p>
        <table summary="summary" border="1" cellspacing="0" cellpadding="2" style="border-collapse:collapse;">
        <tr><th>Header 1</th>       <th>Header 2</th>     </tr>
@@ -229,7 +229,7 @@ Documentation
 
        </p>
        <p align="center">
-       <img alt="Image of ..." 
+       <img alt="Image of ..."
        src="modelica://Annex60/Resources/Images/Fluid/FixedResistances/FixedResistanceDpM.png"/>
        </p>
        <p>
@@ -248,7 +248,7 @@ Documentation
 
     .. code-block:: html
 
-    See 
+    See
     <a href="modelica://Annex60.Fluid.Sensors.Density">
     Annex60.Fluid.Sensors.Density</a>.
 
@@ -267,7 +267,7 @@ Documentation
 12. If anything still needs to be revised, add the string ``fixme`` with
     a descriptive comment. Prior to a library release, the library will
     be searched for this string to avoid releasing unfinished code.
-13. A suggested template for the documentation of classes is below. 
+13. A suggested template for the documentation of classes is below.
     Except for the short introduction, the sections are optional.
 
     .. code-block:: html
@@ -293,8 +293,8 @@ Documentation
        </p>
        <h4>Validation</h4>
        <p>
-       Describe whether the validation was done using 
-       analytical validation, comparative model validation 
+       Describe whether the validation was done using
+       analytical validation, comparative model validation
        or empirical validation.
        </p>
        <h4>Implementation</h4>
