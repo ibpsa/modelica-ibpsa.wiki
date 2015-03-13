@@ -32,24 +32,28 @@ Type Declarations
 
    #. If a parameter value can range over a large region, do not provide a
       default value. Examples are nominal mass flow rates.
-   #. If a parameter value does not vary significantly, provide a default
-      by using its start attribute. For example, use
+   #. If a parameter value does not vary significantly but need to be verified
+      by the user, provide a default value by using its start attribute.
+      For example, for a heat exchanger, use
 
       .. code-block:: modelica
 
          parameter Real eps(start=0.8, min=0, max=1, unit="1")
            "Heat exchanger effectiveness";
 
-      Providing default values for all parameters can lead to errors that are difficult to detect,
-      since a modeller may have forgotten to provide a meaningful value. The model will simulate, 
-      but gives wrong results due to wrong parameter values.
+      Do not use ``parameter Real eps=0.8`` as this can lead to errors 
+      that are difficult to detect if a modeller forgets to overwrite
+      the default value of ``0.8`` with the actual value. The model will simulate, 
+      but gives wrong results due to unsuited parameter values and there will be no warning.
+      On the other hand, using ``parameter Real eps(start=0.8)`` will give a warning
+      and hence users can assign better values.
 
    #. If a parameter value can be precomputed based on other parameters,
-      set its default value to this equation. For example,
+      set its value to this equation. For example,
 
       .. code-block:: modelica
 
-         parameter Medium.MassFlowRate m_flow_small(min=0) = 1E-4*m_flow_nominalDid
+         parameter Medium.MassFlowRate m_flow_small(min=0) = 1E-4*m_flow_nominal
          ...
 
    #. If a parameter value should not be changed by a user,
@@ -59,7 +63,15 @@ Type Declarations
    ``max`` attribute where applicable.
    Be aware, that these bounds are not enforced by the simulator.
    If the ``min`` and ``max`` attribute are set, each violation of these bounds
-   during the simulation may raise a warning. (Simulators may allow to supress these warnings.)
+   during the simulation may raise a warning.
+
+   Simulators may allow to supress these warnings. In Dymola, violation of
+   bounds can be checked using
+
+   .. code-block::
+
+      Advanced.AssertAllInsideMinMax=true;
+
 #. For any variable or parameter that may need to be solved numerically,
    provide a value for the ``start`` and ``nominal`` attribute.
 #. Use types from ``Modelica.SIunits`` where possible.
@@ -74,8 +86,21 @@ Equations and Algorithms
 #. Use the ``assert`` function to check for invalid values of
    parameters or variables. For example, use
    ``assert(phi>=0, "Relative humidity must not be negative.")``
-#. Use either graphical modeling or textual code. Avoid using both
-   within one class.
+#. Use either graphical modeling or textual code. When using graphical
+   schematic modeling, do not add textual equations. For example, avoid
+   the following, as on the graphical editor, the model looks appears
+   to be singular:
+   
+   .. code-block:: modelica
+
+      model Avoid
+        Modelica.Blocks.Continuous.Integrator integrator "Integrator"
+          annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
+        equation 
+        integrator.u = 1;
+      end Avoid;
+
+   
 #. For computational efficiency, equations shall were possible be
    differentiable and have a continuous first derivative.
 #. Avoid equations where the first derivative with respect to another
@@ -328,8 +353,10 @@ Documentation
 Unit Tests
 ----------
 
-1. Implement at least one unit test for each class and run the unit
-   tests. See `unit test implementation <Unit-Tests>`__.
+1. Implement at least one unit test for each model, block and function,
+   and run the unit tests.
+   Unit tests should cover all branches of ``if-then`` constructs.
+   See `unit test implementation <Unit-Tests>`__.
 2. Use ``Annex60.Utilities.Diagnostics.AssertEquality`` to cause a
    test to fail if the result is incorrect.
 3. Ensure that no unit test requires a numerical Jacobian. If a
