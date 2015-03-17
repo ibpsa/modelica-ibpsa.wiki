@@ -49,7 +49,7 @@ Type Declarations
       and hence users can assign better values.
 
    #. If a parameter value can be precomputed based on other parameters,
-      set its value to this equation. For example,
+      set its value to his equation. For example,
 
       .. code-block:: modelica
 
