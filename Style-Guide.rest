@@ -101,7 +101,7 @@ Equations and Algorithms
       end Avoid;
 
    
-#. For computational efficiency, equations shall were possible be
+#. For computational efficiency, equations shall where possible be
    differentiable and have a continuous first derivative.
 #. Avoid equations where the first derivative with respect to another
    variable is zero. For example, if ``x, y``
