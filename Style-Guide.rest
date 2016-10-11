@@ -332,6 +332,12 @@ Documentation
        <p>
        xxx
        </p>
+       <h4>Dynamics</h4>
+       <p>
+       Describe which states/dynamics are present in the model
+       and which parameters may be used to influence them.
+       This need not be added in partials.
+       </p>
        <h4>Validation</h4>
        <p>
        Describe whether the validation was done using
