@@ -2,6 +2,9 @@ This page describes the workflow for changing source code and documentation. Eve
 design becomes more stable, we will define a stricter process. At this stage of the
 development, code changes should be done as follows:
 
+Backward compatible changes
+---------------------------
+
 #. Open a new issue, and assign it to the one who can address it (which may be you).
 #. Make a new branch starting from the ``master`` branch. Call this branch something 
    like ``issue17_enthalpySensor``, that is, use the issue number and 
@@ -27,3 +30,25 @@ development, code changes should be done as follows:
    If the revisions need further work, assign the issue to the original author.
 
 Note that only the person who reviewed the code will merge it to the master. Don't merge your own revisions without having them reviewed.
+
+Non-backward compatible changes
+-------------------------------
+
+We consider changes to be non-backward compatible if they can break existing models.
+Examples include
+
+#. Removing or renaming public variables, public parameters or public constants.
+#. Removing or renaming classes (models, packages etc.)
+#. Adding or changing `assert` statements.
+
+The following changes are backward compatible.
+
+#. Changes in documentation.
+#. Changes in `equation` or `algorithm` section.
+#. Adding new classes, or new variables and new parameters, as long as the parameters have a default value.
+
+For non-backward compatible changes, the following steps are required:
+
+#. Tag the issue and the pull request with the `non-backward compatible` tag.
+#. Get the OK on the pull request from the library developers of `AixLib`, `Buildings`, `BuildingSystems` and `IDEAS` within 2 weeks of
+   finalizing the pull request. If there is no response, then we proceed with the pull request.
