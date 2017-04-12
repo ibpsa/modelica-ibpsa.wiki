@@ -116,20 +116,23 @@ Each example model must have an entry of the form
 
     model Damper
       annotation(Diagram, 
-        experiment(StopTime=3600.0),
+        experiment(Tolerance=1e-6, StopTime=3600.0),
         __Dymola_Commands(file="modelica://IBPSA/Resources/Scripts/Dymola/Fluid/Actuators/Examples/Damper.mos" 
                           "Simulate and plot"));
 
-The ``StopTime`` annotation will add the model to the unit tests of
-OpenModelica. The ``__Dymola_Commands`` annotation will add an item to
-Dymola's pull-down menu. The Modelica script needs to contain a plot
-command that plots model results. Only plotted results will be included
-in when comparing the new results with reference results. For example,
-the script to run the unit test for the model ``Damper`` is as follows:
+Furthermore each model must fulfill following requirements:
+
+1. The ``experiment`` annotation must be present for the JModelica and OpenModelica unit tests. 
+2. The ``Tolerance`` annotation must be present for the JModelica unit tests.
+3. The ``Tolerance`` must be smaller than ``1e-6`` for the JModelica unit tests.
+4. The ``StopTime`` annotation must be present to add the model to the unit tests of OpenModelica.
+5. The  ``StartTime``, and ``StopTime`` of the ``experiment`` annotation are not allowed to use multiplication (e.g. ``StartTime=6*86400``), only literal values are allowed. This is required by JModelica and OpenModelica
+6. The ``Tolerance``, ``StartTime``, and ``StopTime`` defined in the Modelica model must match the ``tolerance``, ``startTime``, and ``stopTime`` defined in the corresponding Modelica script.
+7.  The ``__Dymola_Commands`` annotation will add an item to Dymola's pull-down menu. The Modelica script needs to contain a plot command that plots model results. Only plotted results will be included in when comparing the new results with reference results. For example, the script to run the unit test for the model ``Damper`` is as follows:
 
 ::
 
-    simulateModel("IBPSA.Fluid.Actuators.Examples.Damper", method="dassl", resultFile="Damper");
+    simulateModel("IBPSA.Fluid.Actuators.Examples.Damper", tolerance=1e-6, stopTime=3600.0, method="dassl", resultFile="Damper");
      createPlot(id = 4,
        position = {73, 9, 598, 390},
        x = "res.y",
@@ -143,6 +146,10 @@ the script to run the unit test for the model ``Damper`` is as follows:
        filename = "Damper.mat",
        leftTitleType = 1,
        bottomTitleType = 1);
+
+.. note::
+
+   **If any of items 1-6 is missing, the unit test will fail with an error.** 
 
 The scripts need to be stored in the sub-directories of
 ``IBPSA/Resources/Scripts/Dymola`` that mirror the library package
