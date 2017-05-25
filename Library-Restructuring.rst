@@ -148,10 +148,10 @@ Hence, from the above, code such as this will be generated:
    annotation(defaultComponentName = "fan",
    Documentation(
    info="<html>
-   ... // copied info section
+   ... // copied info section, with search and replace applied
    </html>",
    revisions = "<html>
-   ... // copied html section
+   ... // copied html section, no replacement here
    </html>"
    );
    end FlowControlled_dp;
