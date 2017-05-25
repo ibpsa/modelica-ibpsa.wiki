@@ -156,8 +156,6 @@ Hence, from the above, code such as this will be generated:
    );
    end FlowControlled_dp;
 
-  ...
-```
 
 Questions
 ---------
