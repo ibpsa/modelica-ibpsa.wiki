@@ -168,7 +168,5 @@ Notes
 -----
 
 1. Shared code such as the `Movers.FlowControlled_dp` is in `IBPSA.Fluid` from which it  is extended
-
-
-   Note that the Medium is replaceable so that it shows up in
+2. Note that the Medium is replaceable so that it shows up in
    the parameter window and users can redeclare it or add trace substances `C`.
