@@ -77,7 +77,7 @@ following
    There are quite a few models that need to be in both packages,
    and some would need to be renamed.
    For example, a mover becomes a fan or pump.
- - Add new base classes to allow better port names such as `{air,wat}_{a,b}`.
+3. Add new base classes to allow better port names such as `{air,wat}_{a,b}`.
 
 Note that we will attempt that any *copied* model is copied with a script,
 and will contain a clear identification that shows what the source of the file
@@ -108,6 +108,10 @@ top-level ``IBPSA`` is omitted):
    .Water.HeatExchangers.ConstantEffectiveness     // Copied, for water to water
    .Water.HeatExchangers.ConstantEffectivenessAir  // Copied from ConstantEffectivenessWater
 
+The style guide will be that domain specific models (such as a valve) is only
+in `IBPSA.Water`.
+
+
 The actual copying and search-replace will be done by a python script that
 scans the library for vendor annotations.
 For example, the file ``FlowControlled_dp.mo`` could contain
@@ -117,59 +121,56 @@ For example, the file ``FlowControlled_dp.mo`` could contain
    __IBPSA(target(name = IBPSA.Air.Fans.FlowControlled_dp,
                   extends(redeclare package Medium = Buildings.Media.Air,
                           dp_nominal = 500),
+                  defaultComponentName = "fan",
                   replace = ["fan or pump", "fan";
                            "Fan or pump", "Fan"]),
           target(name = IBPSA.Water.Pumps.FlowControlled_pd,
-                 extends(redeclare package Medium = Buildings.Media.Water,
+                 extends(redeclare replaceable package Medium = Buildings.Media.Water,
                          dp_nominal = 1000),
                  replace = ["fan or pump", "fan";
                            "Fan or pump",  "Fan"]));
 
 where the ``extends`` statement will be copied into the declaration of
 ``extends IBPSA.Fluid.FlowControlled_dp(...)``,
-and the ``replace`` will be a global search and replace applied to the new file.
+and the ``replace`` will be a global search and replace on the info section.
+If the text is not found at least once, then an exception will be raised
+(this allows replacing also larger junks in an info section if needed).
+Hence, from the above, code such as this will be generated:
 
+.. code-block:: modelica
 
-Questions:
+   within IBPSA.Fan;
+   // This model was generated from IBPSA.Fluid.Movers.FlowControlled_dp. Do not edit.
+   model FlowControlled_dp "Fan with controlled head"
+    extends IBPSA.Movers.FlowControlled_dp(
+      redeclare replaceable package Medium = IBPSA.Media.Air,
+      dp_nominal = 1000);
+   annotation(defaultComponentName = "fan",
+   Documentation(
+   info="<html>
+   ... // copied info section
+   </html>",
+   revisions = "<html>
+   ... // copied html section
+   </html>"
+   );
+   end FlowControlled_dp;
+
+  ...
+```
+
+Questions
+---------
 
 * Where should all the ``Movers.Examples`` be? Should we move, or copy,
   them to ``Air`` and ``Water`` based on the medium?
 
 
-# Notes
+Notes
+-----
 
-1. If there is much code duplication, then the "original" source code
-   could be put in a template, and we could generate the code as part of our
-   development using for example http://www.makotemplates.org/ or
-   http://jinja.pocoo.org/docs/2.9/.
-   In this case, the continuous integration will include a test to make sure that
-   all generated `.mo` files are up-to-date.
-2. The style guide will be that domain specific models (such as a valve) is only
-   in `IBPSA.Water`. Shared code such as the `Movers.FlowControlled_dp` is in `IBPSA.Fluid` from which it either is extended
-   ```
-     within IBPSA.Fan;
-     model FlowControlled_dp "Fan with controlled head"
-       extends IBPSA.Movers.FlowControlled_dp(
-         redeclare replaceable package Medium = IBPSA.Media.Air);
-     ...
-   ```
-   or, alternatively, `{Fluid.Movers, Air.Fans, Water.Pumps}.FlowControlled_dp`
-   are generated from a template `Fluid/Movers/FlowControlled_dp.template`.
-   As Modelica development is done quite interactive in an IDE,
-   I think we should however avoid excessive use of templates as any change
-   in `.mo` will need to be added back to the template file.
+1. Shared code such as the `Movers.FlowControlled_dp` is in `IBPSA.Fluid` from which it  is extended
+
 
    Note that the Medium is replaceable so that it shows up in
    the parameter window and users can redeclare it or add trace substances `C`.
-
-3. To avoid having to copy the info and revision section, we could have
-   in `IBPSA/Air/Fans/FlowControlled_dp.mo`
-   vendor annotations that will cause the info section to be copied
-   and some text replace applied, such as
-   ```
-      __IBPSA(info(src = IBPSA.Fluid.Movers.FlowControlled_dp,
-                   replace = ["fan or pump", "fan";
-                              "Fan or pump", "Fan"])
-   ```
-   This way, users will see a complete info section, but there is only
-   one source which can be edited in a Modelica IDE.
