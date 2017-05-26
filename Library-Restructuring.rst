@@ -139,7 +139,7 @@ Hence, from the above, code such as this will be generated:
 
 .. code-block:: modelica
 
-   within IBPSA.Fan;
+   within IBPSA.Air.Fan;
    // This model was generated from IBPSA.Fluid.Movers.FlowControlled_dp. Do not edit.
    model FlowControlled_dp "Fan with controlled head"
     extends IBPSA.Movers.FlowControlled_dp(
