@@ -8,8 +8,8 @@ General
 -------
 
 1. Follow the conventions in
-   `Annex60.UsersGuide.Conventions <http://simulationresearch.lbl.gov/modelica/releases/latest/help/Buildings_UsersGuide.html#Buildings.UsersGuide.Conventions>`__. (This link
-   will be replaced with a link to the Annex library when the first html version is posted.)
+   `IBPSA.UsersGuide.Conventions <http://simulationresearch.lbl.gov/modelica/releases/latest/help/Buildings_UsersGuide.html#Buildings.UsersGuide.Conventions>`__. (This link
+   will be replaced with a link to the IBPSA library when the first html version is posted.)
 2. Partial classes and base classes that are not of interest to the user
    should be stored in a subdirectory called ``BaseClasses``.
    Each other class, except for constants, must have an icon.
@@ -17,10 +17,10 @@ General
    ``Valves.Validations``. A script for the regression tests must be added as described below.
 4. Do not copy sections of code. Use object inheritance.
 5. Implement components of fluid flow systems by extending the partial
-   classes in ``Annex60.Fluid.Interfaces``.
+   classes in ``IBPSA.Fluid.Interfaces``.
 6. Use the full package names when instantiating a class.
 7. Models, functions and blocks must be implemented file-wise, i.e., 
-   one model, function or block per file. An exception are the ``Annex60.Media`` packages.
+   one model, function or block per file. An exception are the ``IBPSA.Media`` packages.
 
 Type Declarations
 -----------------
@@ -130,7 +130,7 @@ Equations and Algorithms
    sets. For example, instead of using ``y=sign(x) * sqrt(abs(x))``,
    approximate the equation with a differentiable function that has a
    finite derivative near zero. Use functions form
-   ``Annex60.Utilities.Math`` for this approximation.
+   ``IBPSA.Utilities.Math`` for this approximation.
 #. Whenever possible, a Modelica tool should not have to do numerical
    differentiation. For example, in Dymola, if your model translation
    log shows
@@ -157,13 +157,13 @@ Functions
 1. Use the ``smoothOrder`` annotation if a function is differentiable.
 2. If a function is invertible, also implement its inverse function and
    use the ``inverse`` annotation. See
-   ``Annex60.Fluid.BaseClasses.FlowModels`` for an example.
+   ``IBPSA.Fluid.BaseClasses.FlowModels`` for an example.
 3. If a model allows a linearized implementation of an equation, then
    implement the linearized equation in an ``equation`` section and not
    in the ``algorithm`` section of a ``function``. Otherwise, a symbolic
    processor cannot invert the linear equation, which can lead to
    coupled systems of equations. See
-   ``Annex60.Fluid.BaseClasses.FlowModels`` for an example.
+   ``IBPSA.Fluid.BaseClasses.FlowModels`` for an example.
 
 Package order
 -------------
@@ -260,7 +260,7 @@ Documentation
        </p>
 
     To include figures, place the figure into a directory in
-    ``Annex60/Resources/Images/`` that has the same name as the full
+    ``IBPSA/Resources/Images/`` that has the same name as the full
     package. For example, use
 
     .. code:: html
@@ -268,7 +268,7 @@ Documentation
        </p>
        <p align="center">
        <img alt="Image of ..."
-       src="modelica://Annex60/Resources/Images/Fluid/FixedResistances/FixedResistanceDpM.png"/>
+       src="modelica://IBPSA/Resources/Images/Fluid/FixedResistances/FixedResistanceDpM.png"/>
        </p>
        <p>
 
@@ -287,8 +287,8 @@ Documentation
     .. code-block:: html
 
     See
-    <a href="modelica://Annex60.Fluid.Sensors.Density">
-    Annex60.Fluid.Sensors.Density</a>.
+    <a href="modelica://IBPSA.Fluid.Sensors.Density">
+    IBPSA.Fluid.Sensors.Density</a>.
 
 8.  To refer to names of parameters or variables in the documentation
     and revision sections, use the syntax ``<code>...</code>``. Do not
@@ -303,7 +303,7 @@ Documentation
     automatically assigns them this name.
 10. Keep the line length to no more than around 80 characters.
 11. For complex packages, provide a User's Guide, and reference the
-    User's Guide in ``Annex60.UsersGuide``.
+    User's Guide in ``IBPSA.UsersGuide``.
 12. Use the string ``fixme`` within development branches to mark passages
     that still need to be revised (e.g., to improve code or to fix bugs).
     Before merging a branch into the master, all ``fixme`` strings must
@@ -363,7 +363,7 @@ Unit Tests
    and run the unit tests.
    Unit tests should cover all branches of ``if-then`` constructs.
    See `unit test implementation <Unit-Tests>`__.
-2. Use ``Annex60.Utilities.Diagnostics.AssertEquality`` to cause a
+2. Use ``IBPSA.Utilities.Diagnostics.AssertEquality`` to cause a
    test to fail if the result is incorrect.
 3. Ensure that no unit test requires a numerical Jacobian. If a
    numerical Jacobian is needed, improve the model.
