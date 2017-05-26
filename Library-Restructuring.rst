@@ -89,7 +89,7 @@ upstream bugfixes are implemented in the downstream model.
 We propose the following library structure (not all classes are shown, and the
 top-level ``IBPSA`` is omitted):
 
-.. code-block:
+.. code-block::
 
    .Fluid.Movers // keep as is
    .Fluid.Sensors // keep as is
