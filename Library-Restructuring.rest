@@ -162,6 +162,33 @@ Questions
 
 * Where should all the ``Movers.Examples`` be? Should we move, or copy,
   them to ``Air`` and ``Water`` based on the medium?
+* Are we set on ``IBPSA.Air`` and ``IBPSA.Water`` as a foundation for the structure or would we consider something like the following?
+
+.. code-block::
+
+    IBPSA
+      .Fluid
+      .HeatGeneration 
+        .Boilers
+        .HeatPumps
+          .AirWater
+          .WaterWater
+      .Distribution
+        .UsersGuide
+        .Air
+          .Ducts
+          .Fans  // extends IBPSA.Distribution.BaseClasses.Movers.FlowControlled_dp
+        .Water
+          .Pipes
+          .Pumps  // extends IBPSA.Distribution.BaseClasses.Movers.FlowControlled_dp
+        .BaseClasses
+          .Movers
+            .UsersGuide
+            .FlowControlled_dp
+
+* Is the automated process for copying models meant for a one-time use during the re-structuring, or would this be run more than once? I (Marcus) would imagine that the automation helps for a one-time migration. Afterwards, I'd imagine that we could keep all shared parts of the models in a common BaseClass, extend this base class and possibly add domain-specific model parts to the air and water based models. In this case, I don't see the need to have the ``// This model was generated from IBPSA.Fluid.Movers.FlowControlled_dp. Do not edit.`` comment. We may want to add functionality to the fan that the pump does not need. For documentation, I'd add specific documentation to fan and pump and link to either the documentation of the base class or to a Users' Guide that explains the base class and the extended classes.
+
+
 
 
 Notes
