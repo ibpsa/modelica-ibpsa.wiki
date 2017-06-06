@@ -42,7 +42,7 @@ On Linux, if the directory structure is
     |-- BuildingsPy
     |   |-- buildingspy
     |   `-- ...
-    |-- modelica-buildings
+    |-- modelica-ibpsa
     |   |-- bin
     |   |-- IBPSA
     |   `-- ...
