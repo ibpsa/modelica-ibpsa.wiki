@@ -68,7 +68,7 @@ Therefore, this issue is to add packages `IBPSA.Air` and `IBPSA.Water` and do th
 following
 
 1. Move models that can only work with one of the medium, such as
-   the humidifier, to ``IBPSA.Air`` or ```IBPSA.Water`` (e.g., for the expansion vessel)
+   the humidifier, to ``IBPSA.Air`` or ``IBPSA.Water`` (e.g., for the expansion vessel)
    and assign the respective media.
 2. Extend, instantiate, or copy other models such as the ``Movers`` and some ``Sensors`` in
    ``IBPSA.{Air,Water}``,
@@ -115,7 +115,6 @@ An alternative design would be to have the distinction between air and water not
 
 .. code-block::
 
-    // Sorry I can't be on the call today, but I wanted to add this to the discussion (Marcus)
     HVAC
       .HeatGeneration 
         .Boilers
