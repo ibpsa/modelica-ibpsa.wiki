@@ -1,4 +1,4 @@
-Use this template to make a new ReleaseNotes in ``Annex60/package.mo``
+Use this template to make a new ReleaseNotes in ``IBPSA/package.mo``
 
 .. code:: modelica
 
@@ -31,7 +31,7 @@ Use this template to make a new ReleaseNotes in ``Annex60/package.mo``
    <tr><td valign=\\"top\\">xxx
        </td>
        <td valign=\\"top\\">xxx.
-       </td> 
+       </td>
        </tr>
    </table>
    <!-- Backward compatible changes -->
@@ -125,10 +125,9 @@ Use this template to make a new ReleaseNotes in ``Annex60/package.mo``
    Note:
    </p>
    <ul>
-   <li> 
+   <li>
    xxx
    </li>
    </ul>
    </html>"));
    end Version_X_Y_buildY;
-

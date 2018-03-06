@@ -7,13 +7,13 @@ implement the derivative of the function to avoid the need for numerical
 differentiation. How to implement the derivative of a function is
 described in the Modelica Language Specification. An example
 implementation can be found in
-`Annex60.Utilities.Math.Functions.polynomial <http://simulationresearch.lbl.gov/modelica/releases/latest/help/Annex60_Utilities_Math_Functions.html#Annex60.Utilities.Math.Functions.polynomial>`_.
+`Buildings.Utilities.Math.Functions.polynomial <http://simulationresearch.lbl.gov/modelica/releases/latest/help/Buildings_Utilities_Math_Functions.html#Buildings.Utilities.Math.Functions.polynomial>`_.
 
 When providing a function derivative, a unit test must be provided that
 ensures that the implementation of the derivative is correct. A unit
 test need to fail if the provided derivative is incorrect. An example of
 such a unit test is
-`Annex60.Utilities.Math.Functions.Examples.PolynomialDerivativeCheck <http://simulationresearch.lbl.gov/modelica/releases/latest/help/Annex60_Utilities_Math_Functions_Examples.html#Annex60.Utilities.Math.Functions.Examples.PolynomialDerivativeCheck>`_,
+`Buildings.Utilities.Math.Functions.Examples.PolynomialDerivativeCheck <http://simulationresearch.lbl.gov/modelica/releases/latest/help/Buildings_Utilities_Math_Functions_Examples.html#Buildings.Utilities.Math.Functions.Examples.PolynomialDerivativeCheck>`_,
 which is as follows
 
 .. code-block:: modelica
@@ -21,14 +21,14 @@ which is as follows
    model PolynomialDerivativeCheck
      Real x;
      Real y;
-   initial equation 
+   initial equation
      y=x;
-   equation 
-     x=Annex60.Utilities.Math.Functions.polynomial(x=time-2, a={2, 4, -4, 5});
+   equation
+     x=Buildings.Utilities.Math.Functions.polynomial(x=time-2, a={2, 4, -4, 5});
      der(y)=der(x);
      // Trigger an error if the derivative implementation is incorrect.
      assert(abs(x-y) < 1E-2, "Model has an error.");
-     
+
      annotation(Diagram(coordinateSystem(preserveAspectRatio=false, extent={{-100
                 -100},{100,100}}),                        graphics),
                          Commands(ile="PolynomialDerivativeCheck.mos" "run"),
@@ -47,4 +47,3 @@ which is as follows
      </ul>
      </html>"));
    end PolynomialDerivativeCheck;
-

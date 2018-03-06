@@ -10,7 +10,7 @@ To make a release of the Modelica library, proceed as follows:
 
 #. Merge all changes to the ``release`` branch.
 #. On the ``release`` branch, update the first lines in the file
-   ``Annex60/package.mo``, such as
+   ``IBPSA/package.mo``, such as
 
    .. code-block:: modelica
 
@@ -22,7 +22,7 @@ To make a release of the Modelica library, proceed as follows:
       uses(Modelica(version="3.2")),
       conversion(
         from(version="0.12",
-             script="modelica://Annex60/Resources/Scripts/Dymola/ConvertModelica_from_0.12.0_to_0.13.mos")),
+             script="modelica://IBPSA/Resources/Scripts/Dymola/ConvertModelica_from_0.12.0_to_0.13.mos")),
 
    Use ``versionBuild=0`` prior to any release, ``versionBuild=1`` for
    the first release of a version, and increment it for every release of
@@ -38,7 +38,7 @@ To make a release of the Modelica library, proceed as follows:
 
    .. code-block:: modelica
 
-      Download [Annex60 Library 1.4 build 1 (2013-01-31)](https://github.com/lbl-srg/modelica-buildings/archive/v1.4+build.1.zip)
+      Download [IBPSA Library 1.4 build 1 (2013-01-31)](https://github.com/lbl-srg/modelica-ibpsa/archive/v1.4+build.1.zip)
 
 #. Make sure that the conversion script, such as
    ``ConvertModelica_from_0.12.0_to_0.13.mos``, contains all update
@@ -46,17 +46,17 @@ To make a release of the Modelica library, proceed as follows:
 #. Run the script ``bin/checkRelease.py`` to check for invalid syntax.
 #. Run the `unit tests <Unit-Tests>`_.
 #. Update the user guide by typing
-    
+
    .. code-block:: bash
 
-      cd Annex60/Resources/Documentation/userGuide
+      cd IBPSA/Resources/Documentation/userGuide
       make html
       make linkcheck
       make copytowww
 
 #. On the ``release`` branch, regenerate the ``help`` files from
    Dymola.
-#. Run 
+#. Run
 
    .. code-block:: bash
 
@@ -71,10 +71,10 @@ To make a release of the Modelica library, proceed as follows:
       makeRelease.py --version 1.0 --build 1
 
 #. Copy the files to the web server using the script
-   ``postAnnex60TagToSrg.sh``.
+   ``postIBPSATagToSrg.sh``.
 #. Update http://simulationresearch.lbl.gov/modelica/Download.
 #. Update the web link using
-   
+
    .. code-block:: bash
 
       cd /usr/local/www/simulationresearch/modelica/releases
@@ -82,9 +82,9 @@ To make a release of the Modelica library, proceed as follows:
       ln -s vX.Y+build.Z latest
 
 #. Prepare next development version by:
-#. Adding a new ``ReleaseNotes`` package to ``Annex60/package.mo``.
+#. Adding a new ``ReleaseNotes`` package to ``IBPSA/package.mo``.
    Use this `template <ReleaseNotes-Template>`_.
-#. Update in ``Annex60/package.mo`` the section
+#. Update in ``IBPSA/package.mo`` the section
 
    .. code-block:: modelica
 
@@ -102,12 +102,12 @@ To make a release of the Modelica library, proceed as follows:
       annotation (Documentation(info="<html>
       <p>
       This section summarizes the changes that have been performed
-      on the Annex60 library.
+      on the IBPSA library.
       </p>
       <p>
       <ul>
       <li>
-      <a href="modelica://Annex60.UsersGuide.ReleaseNotes.Version_1_4_build1">
+      <a href="modelica://IBPSA.UsersGuide.ReleaseNotes.Version_1_4_build1">
       Version 1.4 build1</a>(xxx, 2013)
       </li>
       </li>
@@ -130,7 +130,7 @@ To update only the user guide, proceed as follows:
 
       git checkout master
       git pull
-      cd Annex60/Resources/Documentation/userGuide
+      cd IBPSA/Resources/Documentation/userGuide
 
 #. Either type
 
@@ -138,7 +138,7 @@ To update only the user guide, proceed as follows:
 
       make dist
 
-   or 
+   or
 
    .. code-block:: bash
 
@@ -148,7 +148,6 @@ To update only the user guide, proceed as follows:
 
    The second form can be used if ``make linkcheck`` reports broken links because
    links point to
-   http://simulationresearch.lbl.gov/modelica/releases/latest/help/Annex60.html
+   http://simulationresearch.lbl.gov/modelica/releases/latest/help/IBPSA.html
    and hence files that were added to the current release may not yet be
    posted under ``latest``.
-
