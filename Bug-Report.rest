@@ -1,0 +1,17 @@
+If you find a bug in the IBPSA library, please follow these steps:
+
+1. Update your IBPSA library to the newest version of the master from https://github.com/ibpsa/modelica-ibpsa
+2. Update your Modelica Environment (such as Dymola or JModelica) to the newest
+   version. Note that not all models work with OpenModelica, but the OpenModelica team is working to increase
+   coverage.
+3. If the first two steps do not help, submit a bug report that includes
+   
+   * A total model that is as small as possible and still reproduces the error.
+     The chances of quickly finding and fixing a bug are much higher if the bug is part of a small test problem. 
+     In addition, creating a small test problem may help finding the root cause for the bug yourself, or realizing that 
+     there is no bug at all, and hence your problem can be solved much sooner. 
+     In Dymola, a total model can be saved by selecting File -> Save Total.
+   * A description of the expected and the observed results.
+   * Information about the operating system and the used Modelica simulation environment.
+   
+   To report the bug, enter a new issue at https://github.com/ibpsa/modelica-ibpsa/issues
