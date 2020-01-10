@@ -90,7 +90,7 @@ Equations and Algorithms
 
       assert(phi>=0, "In " + getInstanceName() + ": Relative humidity must not be negative.");
 
-   Note the use of ``getInstanceName()``, which will print the instance name.
+   Note the use of ``getInstanceName()``, which will write the instance name as part of the error message.
    Otherwise, JModelica will not write the instance name.
 #. Use either graphical modeling or textual code. When using graphical
    schematic modeling, do not add textual equations. For example, avoid
