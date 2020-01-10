@@ -83,9 +83,15 @@ Equations and Algorithms
 #. Only divide by quantities that cannot take on zero. For example, if
    ``x`` may take on zero, use ``y=x``, not ``1=y/x``, as the second
    version indicates to a simulator that it is save to divide by ``x``.
-#. Use the ``assert`` function to check for invalid values of
-   parameters or variables. For example, use
-   ``assert(phi>=0, "Relative humidity must not be negative.")``
+#. Use the ``assert`` function together with ``"In " + getInstanceName() + ":...``
+   to check for invalid values of parameters or variables. For example, use
+
+   .. code-block:: modelica
+
+      assert(phi>=0, "In " + getInstanceName() + ": Relative humidity must not be negative.");
+
+   Note the use of ``getInstanceName()``, which will print the instance name.
+   Otherwise, JModelica will not write the instance name.
 #. Use either graphical modeling or textual code. When using graphical
    schematic modeling, do not add textual equations. For example, avoid
    the following, as on the graphical editor, the model looks appears
