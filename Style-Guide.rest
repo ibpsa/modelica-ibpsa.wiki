@@ -16,10 +16,10 @@ General
 3. Examples and validation models should be in directories such as ``Valves.Examples`` and
    ``Valves.Validations``. A script for the regression tests must be added as described below.
 4. Do not copy sections of code. Use object inheritance.
-5. Implement components of fluid flow systems by extending the partial
+5. Implement components of fluid flow systems by extending the
    classes in ``IBPSA.Fluid.Interfaces``.
 6. Use the full package names when instantiating a class.
-7. Models, functions and blocks must be implemented file-wise, i.e., 
+7. Models, functions and blocks must be implemented as
    one model, function or block per file. An exception are the ``IBPSA.Media`` packages.
 
 Type Declarations
@@ -56,7 +56,7 @@ Type Declarations
          parameter Medium.MassFlowRate m_flow_small(min=0) = 1E-4*m_flow_nominal
          ...
 
-   #. If a parameter value should not be changed by a user,
+   #. If a parameter assignment should not be changed by a user,
       use the ``final`` keyword.
 
 #. For parameters and variables, provide values for the ``min`` and
@@ -115,9 +115,8 @@ Equations and Algorithms
    ``y=x^2`` otherwise. The reason is that if a simulator tries to
    solve ``0=f(x)``, then any value of ``x <= 0`` is a solution, which
    can cause instability in the solver.
-   Note that this problem do not exist for constant functions,
-   as their first derivate will replaced due to optimization within the
-   solver. 
+   Note that this problem do not exist for functions that assign a value
+   to a constant as these will be evaluated during the model translation.
 #. Do not replace an equation by a constant for a single value, unless
    the derivative of the original equation is zero for this value. For
    example, if computing a pressure drop ``dp`` may involve computing a
@@ -296,10 +295,7 @@ Documentation
     <a href="modelica://IBPSA.Fluid.Sensors.Density">
     IBPSA.Fluid.Sensors.Density</a>.
 
-8.  To refer to names of parameters or variables in the documentation
-    and revision sections, use the syntax ``<code>...</code>``. Do not
-    use ``<tt>...</tt>``.
-9.  Add a default component name, such as
+8.  Add a default component name, such as
 
     .. code-block:: modelica
 
@@ -307,14 +303,14 @@ Documentation
 
     to objects that will be used as drag and drop elements, as this
     automatically assigns them this name.
-10. Keep the line length to no more than around 80 characters.
-11. For complex packages, provide a User's Guide, and reference the
+9.  Keep the line length to no more than around 80 characters.
+10. For complex packages, provide a User's Guide, and reference the
     User's Guide in ``IBPSA.UsersGuide``.
-12. Use the string ``fixme`` within development branches to mark passages
+11. Use the string ``fixme`` within development branches to mark passages
     that still need to be revised (e.g., to improve code or to fix bugs).
     Before merging a branch into the master, all ``fixme`` strings must
     be removed. Within the master branch, no ``fixme`` are allowed.
-13. A suggested template for the documentation of classes is below.
+12. A suggested template for the documentation of classes is below.
     Except for the short introduction, the sections are optional.
 
     .. code-block:: html
@@ -359,7 +355,7 @@ Documentation
        xxx
        </p>
 
-14. Always use lower case html tags.
+13. Always use lower case html tags.
 
 
 Unit Tests
