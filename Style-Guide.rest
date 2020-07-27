@@ -10,7 +10,7 @@ General
 1. Follow the conventions in
    `IBPSA.UsersGuide.Conventions <http://simulationresearch.lbl.gov/modelica/releases/latest/help/Buildings_UsersGuide.html#Buildings.UsersGuide.Conventions>`__. (This link
    will be replaced with a link to the IBPSA library when the first html version is posted.)
-2. Partial classes and base classes that are not of interest to the user
+2. Classes declared as ``partial`` and base classes that are not of interest to the user
    should be stored in a subdirectory called ``BaseClasses``.
    Each other class, except for constants, must have an icon.
 3. Examples and validation models should be in directories such as ``Valves.Examples`` and
