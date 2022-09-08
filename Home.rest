@@ -1,6 +1,6 @@
 This public wiki is used to organize the IBPSA Modelica Group.
 
-For a meeting schedule, see [Meetings](Meetings).
+For a meeting schedule, see `Meetings <Meetings>`_.
 
 +---------------------------------------------------------------+--------------------------------------------------------------------------------------------+
 | Main page                                                     | About                                                                                      |
