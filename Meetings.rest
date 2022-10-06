@@ -1,8 +1,0 @@
-Coordination meetings
-=====================
-
-* `Coordination Meeting - December 13, 2022 <2022-12-13-coordination>`_
-
-* `Coordination Meeting - November 15, 2022 <2022-11-15-coordination>`_
-
-* `Kick-off Meeting - October 10, 2022 <2022-10-10-kick-off>`_

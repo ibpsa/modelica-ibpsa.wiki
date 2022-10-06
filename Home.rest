@@ -1,6 +1,6 @@
-This public wiki is used to organize the IBPSA Modelica Group.
+This public wiki is used to organize the IBPSA Modelica Library development.
 
-For a meeting schedule, see `Meetings <Meetings>`_.
+For a meeting schedule, see `Meetings <https://github.com/ibpsa/modelica-working-group/wiki/Meetings>`_.
 
 +---------------------------------------------------------------+--------------------------------------------------------------------------------------------+
 | Main page                                                     | About                                                                                      |
@@ -21,4 +21,3 @@ For a meeting schedule, see `Meetings <Meetings>`_.
 +---------------------------------------------------------------+--------------------------------------------------------------------------------------------+
 | `Functional requirements <wiki/Functional-Requirements>`_     | Functional requirements for the modeling library                                           |
 +---------------------------------------------------------------+--------------------------------------------------------------------------------------------+
-
