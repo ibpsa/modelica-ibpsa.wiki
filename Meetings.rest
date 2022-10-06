@@ -1,0 +1,1 @@
+For a meeting schedule, see `Meetings <https://github.com/ibpsa/modelica-working-group/wiki/Meetings>`_.
