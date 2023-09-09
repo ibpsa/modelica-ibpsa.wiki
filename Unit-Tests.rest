@@ -22,18 +22,19 @@ The next sections describe how to run the unit tests.
 Software requirements
 ---------------------
 
-The scripts require Python 3.6 or above; Python 2.6 or 2.7 is also supported.
-In addition to ``buildingspy``, the Python packages
-http://matplotlib.sourceforge.net/ and http://numpy.scipy.org/ are
-required.
+The scripts require Python 3.8 or above.
+To install ``buildingspy``, proceed as described in https://simulationresearch.lbl.gov/modelica/buildingspy/install.html
+To see what version has been used for a particular development branch, see the variable ``BUILDINGSPY_VERSION`` in ``modelica-ibpsa/.travis.yml``.
+
 
 Executing the unit tests
 ------------------------
 
-Prior to executing the unit tests, the ``PYTHONPATH`` must point to the
-directory that contains the ``buildingspy`` package as its subdirectory.
-It also needs to point to the directory
-``IBPSA/Resources/Python-Sources``.
+Prior to executing the unit tests, make sure
+
+1. the executable for the Modelica environment
+   is on the system ``PATH``, and
+2. the ``PYTHONPATH`` points to the directory that contains the ``buildingspy`` package as its subdirectory.
 
 On Linux, if the directory structure is
 
@@ -52,7 +53,7 @@ then type
 .. code:: bash
 
     cd [path_to_your_library]/IBPSA
-    export PYTHONPATH=${PYTHONPATH}:`pwd`/../../BuildingsPy:`pwd`/Resources/Python-Sources
+    export PYTHONPATH=${PYTHONPATH}:`pwd`/../../BuildingsPy
     ../bin/runUnitTests.py [-b]
 
 The optional flag ``-b`` runs the script in a batch mode. In this mode,
@@ -91,6 +92,8 @@ The script ``runUnitTests.py`` calls a python script that
 
 If no errors occurred during the unit tests, then the script returns 0.
 Otherwise, it returns a non-zero exit value.
+
+For options, such as to select the simulator, run ``../bin/runUnitTests.py -h``.
 
 How to include models as part of the unit tests
 ===============================================
