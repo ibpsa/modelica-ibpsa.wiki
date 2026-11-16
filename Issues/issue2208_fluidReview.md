@@ -1,7 +1,7 @@
 # `IBPSA.Fluid` Physics Audit & Bug Report
 
-**Date:** November 15, 2026  
-**Library:** `IBPSA` (`IBPSA.Fluid`)  
+**Date:** November 15, 2026
+**Library:** `IBPSA` (`IBPSA.Fluid`)
 **Verification Compiler:** OpenModelica `omc` 1.27.2 with `Modelica` Standard Library 4.1.0
 
 ## 1. Executive Summary
@@ -42,6 +42,8 @@ A complete first-principles physics, thermodynamic, psychrometric, hydraulic, an
 ### `IBPSA.Fluid.BaseClasses`
 
 #### Bug #1 (`C008`): `IBPSA.Fluid.BaseClasses.FlowModels.powerLawData`
+
+- [x] Will be solved through https://github.com/ibpsa/modelica-ibpsa/pull/2203
 
 - **File:** `IBPSA/Fluid/BaseClasses/FlowModels/powerLawData.mo` (modified lines: `29-33`)
 - **Summary:** Wrong exponent on flow coefficient `k` in `dp_turbulent` calculation (`(m_flow_turbulent^n) / k` instead of `(m_flow_turbulent / k)^n`), violating dimensional consistency and breaking `powerLaw_dp` regularization and `inverse` consistency whenever `n > 1` and `k != 1`.
@@ -92,10 +94,10 @@ Additionally, when `ConservationEquation` is instantiated for a closed volume (`
 +    "Pressure of the component"
 +    annotation (Placement(transformation(extent={{-10,-10},{10,10}},
 +        origin={110,100})));
- 
+
    Modelica.Fluid.Vessels.BaseClasses.VesselFluidPorts_b ports[nPorts](
 @@ -210,10 +214,10 @@ initial equation
- 
+
    if massDynamics == Modelica.Fluid.Types.Dynamics.FixedInitial then
 -    if initialize_p then
 +    if initialize_p and not (nPorts == 0 and Medium.singleState) then
@@ -109,7 +111,7 @@ Additionally, when `ConservationEquation` is instantiated for a closed volume (`
        end if;
 @@ -311,8 +315,10 @@ equation
    end if;
- 
+
 -  if massDynamics == Modelica.Fluid.Types.Dynamics.SteadyState then
 -    0 = mb_flow + (if simplify_mWat_flow then 0 else mWat_flow_internal);
 +  if nPorts == 0 and (Medium.singleState or massDynamics == Modelica.Fluid.Types.Dynamics.SteadyState) then
@@ -120,7 +122,7 @@ Additionally, when `ConservationEquation` is instantiated for a closed volume (`
 -    der(m) = mb_flow + (if simplify_mWat_flow then 0 else mWat_flow_internal);
 +    der(m) = mb_flow + (if _simplify_mWat_flow then 0 else mWat_flow_internal);
    end if;
- 
+
 @@ -340,4 +346,5 @@ equation
    mOut=m;
    mCOut=mC;
@@ -202,7 +204,7 @@ In `PartialMixingVolume` (extended by `MixingVolume`), `ports[1]` is the design 
 ```diff
 @@ -37,4 +37,8 @@ model PrescribedOutlet
      annotation(Evaluate=true);
- 
+
 +  parameter Boolean use_TDynamics = true
 +    "Set to false to compute T algebraically even when energyDynamics <> SteadyState"
 +    annotation(Evaluate=true, Dialog(tab="Advanced", enable=use_TSet and energyDynamics <> Modelica.Fluid.Types.Dynamics.SteadyState));
@@ -218,7 +220,7 @@ In `PartialMixingVolume` (extended by `MixingVolume`), `ports[1]` is the design 
        der(T) = 0;
 @@ -170,6 +174,6 @@ equation
    connect(X_wSet, X_wSet_internal);
- 
+
 -  if ((use_TSet or use_X_wSet) and energyDynamics == Modelica.Fluid.Types.Dynamics.SteadyState) then
 -    mNor_flow = port_a.m_flow/m_flow_nominal;
 +  if (((use_TSet and use_TDynamics) or use_X_wSet) and energyDynamics <> Modelica.Fluid.Types.Dynamics.SteadyState) then
@@ -227,7 +229,7 @@ In `PartialMixingVolume` (extended by `MixingVolume`), `ports[1]` is the design 
                                           y1= mNor_flow,
 @@ -181,5 +185,5 @@ equation
    end if;
- 
+
 -  if use_TSet and energyDynamics <> Modelica.Fluid.Types.Dynamics.SteadyState then
 +  if use_TSet and use_TDynamics and energyDynamics <> Modelica.Fluid.Types.Dynamics.SteadyState then
      der(T) = (TSet_internal-T)*k/tau;
@@ -413,7 +415,7 @@ IBPSA.Fluid.FixedResistances.BaseClasses.PlugFlowPipe declares parameter Real n(
        final linearized=linearized,
 -    dp(nominal=fac*200*length)));
 +      dp(nominal=fac*200*length)));
- 
+
    parameter Boolean disableComputeFlowResistance=false
 ```
 
@@ -433,11 +435,11 @@ PlugFlowPipeDiscretized declares `initDelay` and `m_flow_start` (lines 67-72) to
 ```diff
 @@ -95,5 +95,5 @@ model PlugFlowPipeDiscretized
      "Pressure difference between port_a and port_b";
- 
+
 -  Modelica.Units.SI.MassFlowRate m_flow=port_a.m_flow
 +  Modelica.Units.SI.MassFlowRate m_flow(start=m_flow_start)=port_a.m_flow
      "Mass flow rate from port_a to port_b (m_flow > 0 is design flow direction)";
- 
+
 @@ -152,4 +152,5 @@ protected
      each final m_flow_small=m_flow_small,
      each final initDelay=initDelay,
@@ -479,7 +481,7 @@ PlugFlowPipeDiscretized declares `initDelay` and `m_flow_start` (lines 67-72) to
 +  parameter Real R80(unit="(m.K)/W")=1/(2*kIns*Modelica.Constants.pi)
 +      *log(0.07/0.0337) + 1/(2*kGro*Modelica.Constants.pi)*log(2/0.07)
 +    "Thermal resistance per unit length of service pipes";
- 
+
    Modelica.Thermal.HeatTransfer.Components.ThermalResistor res0[pip0.nNodes](each R=
 -        R) "Thermal resistances for pipe 0"
 +        pip0.nNodes*R/pip0.length) "Thermal resistances for pipe 0"
@@ -700,7 +702,7 @@ Using `(if r_N > 0 then r_N^3 else 0)` is `C^2`-continuous at `r_N = 0` (`(r_N^3
     Integer i "Integer to select data interval";
 +  Modelica.Units.SI.Power P_rN1 "Interpolated nominal power at r_N = 1";
 +  Modelica.Units.SI.Power deltaP "Small value for non-negative power regularization";
- 
+
  algorithm
 -  if n == 1 then
 +  if r_N <= 0 then
@@ -767,7 +769,7 @@ For `r_N < 0` (line 68), the regularization formula `dp := -r_N^2*(dpMax - dpMax
 +    // Restrict r_N using an even C1 polynomial on [-delta, delta]
 +    r_R := delta2 + r_N^2/(2*delta);
    end if;
- 
+
 @@ -66,5 +59,5 @@ algorithm
                y2d=d[i+1]);
    else
@@ -840,19 +842,19 @@ Together with `Euler.power` passing `V_flow_dp_small/2 = 0.5e-4 * V_flow_max * d
        then 0
      else IBPSA.Utilities.Math.Functions.smoothInterpolation(
 @@ -37,5 +37,5 @@ protected
- 
+
    Real eta[n] "Efficiency series";
 -  Boolean etaLes "Efficiency series has less than four points";
 +  Boolean etaLes "Efficiency series has less than five points";
    Boolean etaMon "Efficiency series is monotonic";
- 
+
 @@ -44,7 +44,9 @@ protected
    Real b[5] "Parameter vector";
    Real r[3,2] "Roots";
 +  Modelica.Units.SI.VolumeFlowRate V_flow_scale "Scale factor for flow normalization";
 +  Modelica.Units.SI.Efficiency etaCand "Candidate peak efficiency";
  algorithm
- 
+
 -  if max(pressure.V_flow) < 1E-6 and
 +  if max(pressure.V_flow) < 1E-6 or
       max(pressure.dp)     < 1E-6 then
@@ -865,7 +867,7 @@ Together with `Euler.power` passing `V_flow_dp_small/2 = 0.5e-4 * V_flow_max * d
      etaMon:=IBPSA.Utilities.Math.Functions.isMonotonic(
        x=eta,
 @@ -101,5 +103,5 @@ algorithm
- 
+
      if etaLes or etaMon then
 -    // If less than four data points are provided or the efficiency curve is
 +    // If less than five data points are provided or the efficiency curve is
@@ -882,7 +884,7 @@ Together with `Euler.power` passing `V_flow_dp_small/2 = 0.5e-4 * V_flow_max * d
 +          peak.dp:=dp[i];
 +        end if;
 +      end for;
- 
+
 -      // Constructs the matrix equation A b = y for quartic regression, where
 -      //   A is a 5-by-n design matrix,
 -      //   b is a parameter vector with length 5,
@@ -895,7 +897,7 @@ Together with `Euler.power` passing `V_flow_dp_small/2 = 0.5e-4 * V_flow_max * d
 +        A[:,i]:=(V_flow[:]/V_flow_scale).^(i-1);
        end for;
        b:=Modelica.Math.Matrices.leastSquares(A,eta);
- 
+
 -      // Solve the derivative for the max eta and corresponding V_flow.
 -      // This assumes that there will only be one real solution
 -      //   and it falls within the range of V_flow[:].
@@ -958,14 +960,14 @@ Because `1E-4 * V_flow_max * dpMax` scales linearly with `V_flow_max` whereas `p
 -    final unit="m3.Pa/s",
 +    final unit="m6.Pa/s2",
      min = Modelica.Constants.eps) "Small value for regularisation";
- 
+
 @@ -33,5 +33,6 @@ algorithm
    //   using efficiency estimated by Euler number method
    power.V_flow:=V_flow;
 -  V_flow_dp_small :=1E-4*max(pressure.V_flow)*max(pressure.dp);
 +  V_flow_dp_small :=max(2*Modelica.Constants.eps,
 +                        1E-4*max(pressure.V_flow)^2*max(pressure.dp));
- 
+
    for i in 2:10 loop
 ```
 
@@ -987,7 +989,7 @@ First/Second Law violation and division-by-zero in power/efficiency coupling nea
 
 ```diff
 @@ -199,5 +199,5 @@ protected
- 
+
    parameter Integer curve=
 -     if (haveVMax and haveDPMax) or (nOri == 2) then 1
 +     if haveVMax and haveDPMax then 1
@@ -1044,7 +1046,7 @@ First/Second Law violation and division-by-zero in power/efficiency coupling nea
 -               cat(1, {dpMax}, {per.pressure.dp[i] + per.pressure.V_flow[i] * kRes for i in 1:nOri}, {0}))
 +               cat(1, {dpMax}, {per.pressure.dp[i] + per.pressure.V_flow[i] * kRes for i in 1:nOri}, {V_flow_max * kRes}))
      "Volume flow rate vs. total pressure rise with correction for fan or pump's resistance added";
- 
+
 @@ -595,22 +595,18 @@ equation
    if per.powerOrEfficiencyIsHydraulic then
      eta = etaHyd * etaMot;
@@ -1248,7 +1250,7 @@ However, in `IBPSA.Fluid.Movers.Data.Generic` (lines 93-98, changed in IBPSA #19
 ```diff
 @@ -10,9 +10,14 @@ model ComparePower
      annotation (Placement(transformation(extent={{60,60},{80,80}})));
- 
+
 +  final parameter IBPSA.Fluid.Movers.BaseClasses.Euler.peak _peak =
 +    IBPSA.Fluid.Movers.BaseClasses.Euler.getPeak(
 +      pressure=per.pressure,
@@ -1355,7 +1357,7 @@ When `nPorts == 0` (the default `parameter Integer nPorts = 0`, representing a c
      "Internal connector for leaving trace substances of the component";
 +  Modelica.Blocks.Interfaces.RealOutput p_internal(unit="Pa", nominal=1E5)
 +    "Internal connector for pressure of the component when nPorts=0";
- 
+
    Modelica.Thermal.HeatTransfer.Sources.PrescribedTemperature preTem(
 @@ -137,5 +139,5 @@ equation
    ///////////////////////////////////////////////////////////////////////////
@@ -1675,7 +1677,7 @@ For an adiabatic liquid expansion vessel held at constant pressure p = p_start w
 ```diff
 @@ -21,5 +21,5 @@ protected
        state_start) "Density, used to compute start and guess values";
- 
+
 -  Modelica.Units.SI.Energy H "Internal energy of fluid";
 +  Modelica.Units.SI.Energy H "Enthalpy of fluid";
    Modelica.Units.SI.Mass[Medium.nXi] mXi
@@ -1693,7 +1695,7 @@ For an adiabatic liquid expansion vessel held at constant pressure p = p_start w
 -  m*port_a.C_outflow  = mC;
 +  m*C                 = mC;
 +  port_a.C_outflow    = C;
- 
+
     annotation (Icon(coordinateSystem(preserveAspectRatio=false,extent={{-100,
 ```
 
@@ -1729,13 +1731,13 @@ Three coupled defects in heat exchanger segment mapping and default geometry:
 ```diff
 @@ -73,6 +73,6 @@ model StratifiedEnhancedInternalHex
      annotation(Evaluate=true, Dialog(tab = "Dynamics heat exchanger", group="Conservation equations"));
- 
+
 -  parameter Modelica.Units.SI.Length lHex=rTan*abs(segHex_a - segHex_b)*
 -      Modelica.Constants.pi "Approximate length of the heat exchanger"
 +  parameter Modelica.Units.SI.Length lHex=Modelica.Constants.pi*rTan*
 +      max(1, dHHex/(2*dExtHex)) "Approximate length of the heat exchanger"
      annotation (Dialog(tab="Dynamics heat exchanger", group="Conservation equations"));
- 
+
 @@ -139,9 +139,9 @@ model StratifiedEnhancedInternalHex
      "Heat transferred from the heat exchanger to the tank";
  protected
@@ -1743,14 +1745,14 @@ Three coupled defects in heat exchanger segment mapping and default geometry:
 +  final parameter Integer segHex_a = max(1, min(nSeg, nSeg - integer(hHex_a/segHeight)))
      "Tank segment in which port a1 of the heat exchanger is located in"
      annotation(Evaluate=true, Dialog(group="Heat exchanger"));
- 
+
 -  final parameter Integer segHex_b = nSeg-integer(hHex_b/segHeight)
 +  final parameter Integer segHex_b = max(1, min(nSeg, nSeg - integer(hHex_b/segHeight)))
      "Tank segment in which port b1 of the heat exchanger is located in"
      annotation(Evaluate=true, Dialog(group="Heat exchanger"));
 @@ -160,5 +160,9 @@ protected
      "Number of tank segments the heat exchanger resides in";
- 
+
 -  final parameter Integer nSegHex = nSegHexTan*hexSegMult
 +  final parameter Integer hexSegMult_internal =
 +    if nSegHexTan == 1 then max(2, hexSegMult) else hexSegMult
@@ -1758,7 +1760,7 @@ Three coupled defects in heat exchanger segment mapping and default geometry:
 +
 +  final parameter Integer nSegHex = nSegHexTan*hexSegMult_internal
      "Number of heat exchanger segments";
- 
+
 @@ -174,6 +178,6 @@ initial equation
  equation
    for j in 0:nSegHexTan-1 loop
@@ -1790,7 +1792,7 @@ In addition, `Convector` sets `hex(final Q_flow_nominal = -nBeams * per.Q_flow_n
 ```diff
 @@ -80,5 +80,12 @@ protected
      annotation (Placement(transformation(extent={{-10,50},{10,70}})));
- 
+
 -  Modelica.Blocks.Sources.RealExpression senTem(final y=Medium.temperature(port_a_inflow))
 +  Modelica.Blocks.Sources.RealExpression senTem(
 +    final y=if allowFlowReversal then
@@ -1808,10 +1810,10 @@ In addition, `Convector` sets `hex(final Q_flow_nominal = -nBeams * per.Q_flow_n
 +  Medium.ThermodynamicState port_b_inflow=
 +    Medium.setState_phX(port_b.p, inStream(port_b.h_outflow), inStream(port_b.Xi_outflow))
 +    "state for medium inflowing through port_b";
- 
+
    Sensors.MassFlowRate senFloWatCoo(
 @@ -93,4 +103,8 @@ protected
- 
+
  initial equation
 +  assert(abs(per.dT_nominal) > Modelica.Constants.eps,
 +    "In " + getInstanceName() + ": per.dT_nominal must be non-zero.");
@@ -1871,7 +1873,7 @@ This flips the sign of the overall modification factor `y = watFlo_mod.y * airFl
 ```diff
 @@ -64,4 +64,27 @@ protected
      annotation (Placement(transformation(extent={{-10,10},{10,30}})));
- 
+
 +  Modelica.Blocks.Sources.RealExpression watFloRatNonNeg(
 +    final y=IBPSA.Utilities.Math.Functions.cubicHermiteLinearExtrapolation(
 +      x=pro_2.y,
@@ -1982,7 +1984,7 @@ Both QTot_flow (line 209) and QSen_flow (line 210) are already multiplied by the
 
 ```diff
 @@ -212,5 +212,5 @@ equation
- 
+
    QLat_flow=QTot_flow-QSen_flow;
 -  mCon_flow=QLat_flow/IBPSA.Utilities.Psychrometrics.Constants.h_fg*Qfac;
 +  mCon_flow=QLat_flow/IBPSA.Utilities.Psychrometrics.Constants.h_fg;
@@ -2073,14 +2075,14 @@ WetCoilDryWetRegime declares RealInput mAir_flow(min=0), computes a bounded-away
 ```diff
 @@ -145,8 +145,8 @@ equation
    QTot_flow = epsSta*CStaMin*(hAirIn  - hSatWatIn);
- 
+
 -  QTot_flow = mAir_flow*(hAirIn- hAirOut);
 +  QTot_flow = mAirNonZer_flow*(hAirIn- hAirOut);
    TWatOut=TWatIn+QTot_flow/(mWatNonZer_flow*cpWat);
- 
+
 -  NTUAirSta = UAAir/(mAir_flow*cpAir);
 +  NTUAirSta = UAAir/(mAirNonZer_flow*cpAir);
- 
+
    hSatSurEff = IBPSA.Utilities.Math.Functions.smoothMax(
 ```
 
@@ -2103,7 +2105,7 @@ Line 57 adds 1E-10 * deltaCMin (which has type Modelica.Units.SI.ThermalConducta
    Real NTU "Number of transfer units";
 -  Real Z(min=0, max=1) "Ratio of capacity flow rate (CMin/CMax)";
 +  Real Z(min=0, unit="1") "Ratio of capacity flow rate (CMin/CMax)";
- 
+
  algorithm
 @@ -55,5 +55,5 @@ algorithm
      deltaCMax,
@@ -2248,7 +2250,7 @@ In `RadiatorEN442_2`, `parameter Real n = 1.24` (line 38) is the EN 442-2 empiri
 +      else 0 for i in 1:nSpe - 1)
 +    else 0
      "Maximum ratio of x-axis to y-axis in the power efficiency curve";
- 
+
 -  parameter Real[nSpe] dP(each fixed=false, each final unit="W")
 -    "Derivatives at the support points for electric power consumption";
 +  parameter Real[nSpe] dP(each fixed=false, each final unit="1")
@@ -2257,7 +2259,7 @@ In `RadiatorEN442_2`, `parameter Real n = 1.24` (line 38) is the EN 442-2 empiri
      "Derivatives at the support points for sensible heat exchanger effectiveness correction";
 +  Real uSpeNonNeg(final min=0, final unit="1")
 +    "Non-negative wheel speed ratio";
- 
+
  initial equation
 +  assert(nSpe >= 2,
 +         "In " + getInstanceName() + ": The motor efficiency curve must have at least 2 support points.",
@@ -2402,7 +2404,7 @@ When `use_dynamicFlowRegime = true`, a physical counter-flow heat exchanger must
 
 ```diff
 @@ -120,4 +120,6 @@ protected
- 
+
    IBPSA.Fluid.HeatExchangers.BaseClasses.WetCoilUARated UAFroRated(
 +    redeclare final package MediumW=Medium1,
 +    redeclare final package MediumA=Medium2,
@@ -2512,7 +2514,7 @@ Physical consequences:
        final use_X_wSet = true,
        final QMax_flow = Modelica.Constants.inf,
 @@ -44,7 +45,8 @@ protected
- 
+
    Modelica.Blocks.Sources.RealExpression TLea(y=
 -    Medium.temperature_phX(p = port_b.p,
 -                           h = hLea,
@@ -2576,7 +2578,7 @@ When `energyDynamics <> Modelica.Fluid.Types.Dynamics.SteadyState`, `SteamHumidi
        final use_X_wSet = true,
        final QMax_flow = Modelica.Constants.inf,
 @@ -46,7 +49,8 @@ protected
- 
+
    Modelica.Blocks.Sources.RealExpression TLea(y=
 -    Medium.temperature_phX(p = port_b.p,
 -                           h = hLea,
@@ -2719,7 +2721,7 @@ In CarnotWithLosses, TAppCon_nominal is defined from cpCon (Fluid 1, e.g., 5 K f
 +        final refIneFreConst=1/(2*Modelica.Constants.pi*refIneTimCon),
 +        final nthOrd=nthOrd,
 +        initType=initType));
- 
+
    parameter Real etaCarnot_nominal=0.3 "Constant Carnot effectiveness";
 @@ -45,5 +45,5 @@ model CarnotWithLosses
      "Refrigerant cycle inertia time constant for first order delay"
@@ -2988,7 +2990,7 @@ With `pre_y_start = true`, at `t = 0` each hysteresis evaluates `true and u >= 0
      "Hysteresis interval width";
 -  parameter Boolean pre_y_start=false "Value of pre(y) of hysteresis at initial time";
 +  parameter Boolean pre_y_start=true "Value of pre(y) of hysteresis at initial time";
- 
+
    Modelica.Blocks.Interfaces.RealInput u "Compressor control signal"
 ```
 
@@ -3062,7 +3064,7 @@ Line 19 instructs setting `C = 0` to ignore the heat exchanger's dry mass while 
 +        extent={{-20,-10},{20,10}},
 +        rotation=0,
 +        origin={-60,50})));
- 
+
    Modelica.Thermal.HeatTransfer.Sources.PrescribedHeatFlow preHea(final alpha=0,
 @@ -91,4 +106,12 @@ model EvaporatorCondenserWithCapacity
          transformation(extent={{100,-62},{124,-38}}), iconTransformation(extent=
@@ -3155,7 +3157,7 @@ Line 19 instructs setting `C = 0` to ignore the heat exchanger's dry mass while 
          final nthOrd=nthOrd,
 -        initType=Modelica.Blocks.Types.Init.InitialOutput));
 +        initType=initType));
- 
+
    parameter Real etaCarnot_nominal=0.3 "Constant Carnot effectiveness";
 ```
 
@@ -3402,7 +3404,7 @@ All temperature tables in GenericHeatPump and PartialOperationalEnvelope (where 
                tabQCon_flow=[0,273.15,283.15; 308.15,6100,8400; 328.15,5700,7600],
 -              tabUppBou=[-40,70; 40,70]))));
 +              tabUppBou=[233.15,343.15; 313.15,343.15]))));
- 
+
    parameter Modelica.Units.SI.MassFlowRate mCon_flow_nominal=0.404317
 ```
 
@@ -3430,21 +3432,21 @@ Switching the branch condition (and the two operating-range assertions) from `en
 ```diff
 @@ -130,5 +130,5 @@ protected
  equation
- 
+
 -  assert(not (TWorCon > TWorEva - 1 and ena),
 +  assert(not (TWorCon > TWorEva - 1 and on_actual),
  "*** In " + getInstanceName() +
  ": Working fluid condensing temperature is too high and close to evaporating temperature.
 @@ -136,5 +136,5 @@ This is likely caused by the flow rate of cold fluid in the condenser being too
  when the ORC is on.");
- 
+
 -  assert(not (pCon < 101325 - 1 and ena and useLowCondenserPressureWarning),
 +  assert(not (pCon < 101325 - 1 and on_actual and useLowCondenserPressureWarning),
  "*** In " + getInstanceName() +
  ": Working fluid condensing pressure is lower than 101325 Pa.
 @@ -142,5 +142,5 @@ If this is intended, set useLowCondenserPressureWarning = false to turn off this
  level=AssertionLevel.warning);
- 
+
 -  if ena then
 +  if on_actual then
      // Evaporator
@@ -3489,7 +3491,7 @@ Using the model's linear h-s relation on pEva and exact linear two-phase h-s rel
 +  Modelica.Units.SI.TemperatureDifference dTSup(displayUnit = "K") =
 +    max(0, (hExpInl - hSatVapEva) * pro.dTRef / (hRefEva - hSatVapEva))
      "Superheating temperature differential";
- 
+
 @@ -195,19 +196,10 @@ protected
    //      expander inlet = superheated vapor at evaporating pressure (solved),
    //      expander outlet = saturated vapor at condensing pressure (known).
@@ -3511,7 +3513,7 @@ Using the model's linear h-s relation on pEva and exact linear two-phase h-s rel
 -    displayUnit = "K") =
 -    (hExpInlWet - hSatVapEva) * pro.dTRef / (hRefEva - hSatVapEva)
 -    "Superheating temperature differential, assuming wet cycle";
- 
+
    // Derivatives
 ```
 
@@ -3689,7 +3691,7 @@ Line 46 has two compounding physics errors in computing the double U-tube intern
    // value of Rb and the theoretical value
 -  Ra := (R[1,1] + R[3,3] - 2*R[1,3])*Rb_internal/Rb_multipole;
 +  Ra := 0.25*(R[1,1] + R[2,2] + R[3,3] + R[4,4] - 2*R[1,2] - 2*R[3,4])*Rb_internal/Rb_multipole;
- 
+
    // ------ Calculation according to Bauer et al. (2010)
    Rg := (4*Rb_internal - RCondPipe - RConv)/hSeg;
 -  Rar1 := ((2 + sqrt(2))*Rg*hSeg*(Ra - RCondPipe)/(Rg*hSeg + Ra - RCondPipe))/hSeg;
@@ -3817,7 +3819,7 @@ RVol4 computes the convective thermal resistance RConv4.Rc between fluid volume 
      annotation (Placement(transformation(extent={{-68,12},{-54,28}})));
    IBPSA.Fluid.Geothermal.Borefields.BaseClasses.Boreholes.BaseClasses.InternalResistancesTwoUTube intRes2UTub(
 @@ -138,4 +138,6 @@ protected
- 
+
  initial equation
 +  assert(borFieDat.conDat.xC > sqrt(2)*borFieDat.conDat.rTub,
 +    "The borehole geometry is not physical: in a double U-tube borehole, adjacent pipes overlap unless xC > sqrt(2)*rTub.");
@@ -3912,7 +3914,7 @@ There are three coupled physical/mathematical defects in the radial discretizati
 
 ```diff
 @@ -61,12 +61,9 @@ protected
- 
+
  initial algorithm
 -  for i in 0:nSta - 3 - 1 loop
 -    if i == 0 then
@@ -3928,9 +3930,9 @@ There are three coupled physical/mathematical defects in the radial discretizati
 +    gridFac_sum := gridFac_sum_old + gridFac^i;
 +    gridFac_sum_old := gridFac_sum;
    end for;
- 
+
 @@ -86,11 +83,21 @@ initial equation
- 
+
    r[1] = r_a;
 -  r[2] = r_a + sqrt(k/c/d*60) "eskilson minimum length";
 -  r[3] = r_a + 2*sqrt(k/c/d*60);
@@ -3980,11 +3982,11 @@ In aggregationCellTimes.mo (line 14), rCel is the dimensionless normalized cell 
 -  final parameter Modelica.Units.SI.Time[i] rCel(each fixed=false)
 +  final parameter Real[i] rCel(each unit="1", each fixed=false)
      "Cell widths";
- 
+
    Modelica.Units.SI.Time nu_error;
 -  Modelica.Units.SI.Time rCel_error "Error on chosen values";
 +  Real rCel_error(unit="1") "Error on chosen values";
- 
+
  initial equation
 ```
 
@@ -4032,7 +4034,7 @@ This energy-balance recurrence assumes cell width >= tLoaAgg (rCel >= 1) so that
 
 ```diff
 @@ -28,6 +28,11 @@ algorithm
- 
+
    if nu[i]>timFin then
 -    nu[i] := timFin;
 -    rCel[i] := (nu[i]-nu[i-1])/tLoaAgg;
@@ -4065,11 +4067,11 @@ Consequently, if two GroundTemperatureResponse instances in the same model—or 
 
 ```diff
 @@ -35,5 +35,5 @@ protected
- 
+
  algorithm
 -  pathSave := "tmp/temperatureResponseMatrix/" + sha + "TStep.mat";
 +  pathSave := "tmp/temperatureResponseMatrix/" + sha + "gFun.mat";
- 
+
    if forceGFunCalc or not Modelica.Utilities.Files.exist(pathSave) then
 @@ -64,5 +64,5 @@ algorithm
      for i in 1:nTimTot loop
@@ -4077,7 +4079,7 @@ Consequently, if two GroundTemperatureResponse instances in the same model—or 
 -      TStep[i,2] := gFun[i]/(2*Modelica.Constants.pi*hBor*nBor*kSoi);
 +      TStep[i,2] := gFun[i];
      end for;
- 
+
 @@ -73,5 +73,5 @@ algorithm
      writegFun := Modelica.Utilities.Streams.writeRealMatrix(
        fileName=pathSave,
@@ -4095,7 +4097,7 @@ Consequently, if two GroundTemperatureResponse instances in the same model—or 
 +  for i in 1:nTimTot loop
 +    TStep[i,2] := TStep[i,2]/(2*Modelica.Constants.pi*hBor*nBor*kSoi);
 +  end for;
- 
+
    annotation (Documentation(info="<html>
 ```
 
@@ -4118,7 +4120,7 @@ err is defined as the signed difference erfint - erfint_num between the analytic
    err = erfint - erfint_num;
 -  assert(err < 1E-3, "Error exceeded tolerance.");
 +  assert(abs(err) < 1E-3, "Error exceeded tolerance.");
- 
+
    annotation (
 ```
 
@@ -4228,7 +4230,7 @@ Unlike finiteLineSource (whose integrand contains exp(-dis^2*u^2) and whose uppe
 -  Real p = dis/rBor "Fourier number";
 +  Real p = dis/rBor "Ratio of radial distance to borehole radius";
 +  Real b "Upper bound of integration";
- 
+
  algorithm
 -  G := Modelica.Math.Nonlinear.quadratureLobatto(
 -      function IBPSA.Fluid.Geothermal.Borefields.BaseClasses.HeatTransfer.ThermalResponseFactors.cylindricalHeatSource_Integrand(
@@ -4260,7 +4262,7 @@ Unlike finiteLineSource (whose integrand contains exp(-dis^2*u^2) and whose uppe
 +        b = b,
 +        tolerance = 1e-6);
 +  end if;
- 
+
  annotation (
 ```
 
@@ -4283,13 +4285,13 @@ For a geometric time series t_i = dt*(1 - r^i)/(1 - r), the endpoint condition t
    input Modelica.Units.SI.Time t_max "Maximum value of time";
 -  input Integer nTim "Number of time values";
 +  input Integer nTim(min=1) "Number of time values";
- 
+
 -  output Real t[nTim] "Time vector";
 +  output Modelica.Units.SI.Time t[nTim] "Time vector";
- 
+
  protected
 @@ -14,5 +14,7 @@ protected
- 
+
  algorithm
 -  if t_max > nTim*dt then
 +  if nTim == 1 then
@@ -4338,7 +4340,7 @@ As defined in IBPSA.Fluid.Geothermal.Borefields.Data.Configuration.Template, IBP
 
 ```diff
 @@ -114,6 +114,6 @@ partial model PartialBorefield
- 
+
  protected
 -  parameter Modelica.Units.SI.Height z[nSeg]={borFieDat.conDat.hBor/nSeg*(i -
 -      0.5) for i in 1:nSeg}
@@ -4466,7 +4468,7 @@ Note that x*(a1 + a2*|x|) is naturally C1-continuous everywhere because d/dx(x*|
    extends IBPSA.Fluid.SolarCollectors.BaseClasses.PartialHeatLoss(
 -    QLos_internal = A_c/nSeg * {dT[i] * (a1 - a2 * dT[i]) for i in 1:nSeg});
 +    QLos_internal = A_c/nSeg * {smooth(1, dT[i] * (a1 + a2 * noEvent(abs(dT[i])))) for i in 1:nSeg});
- 
+
    parameter Modelica.Units.SI.CoefficientOfHeatTransfer a1(final min=0)
 @@ -26,6 +26,6 @@ where <i>n<sub>seg</sub></i> is the number of segments, as
  <p align=\"center\" style=\"font-style:italic;\">
@@ -4702,7 +4704,7 @@ Evaluating `x_pTphi` with `(p_atm + pWin, T_amb, phi_amb)` violates species cons
 
 ```diff
 @@ -47,5 +47,5 @@ equation
- 
+
    // Connections to compute species concentration
 -  connect(p_in_internal, x_pTphi.p_in);
 +  connect(weaBus.pAtm, x_pTphi.p_in);
@@ -4730,7 +4732,7 @@ For any multi-substance medium with `Medium.nXi > 0` (such as `IBPSA.Media.Air`,
 ```diff
 @@ -79,4 +79,6 @@ equation
    end if;
- 
+
 +  connect(medium.Xi, Xi_in_internal);
 +
    for i in 1:nPorts loop
@@ -4775,13 +4777,13 @@ Physical and mathematical errors caused by `d[2] != d[n+2]`:
 -  final parameter Real CpExt[n+3]=cat(1, {Cp[n-1]}, Cp, {Cp[1], Cp[2]})
 +  final parameter Real CpExt[n+4]=cat(1, {Cp[n-1], Cp[n]}, Cp, {Cp[1], Cp[2]})
      "Extended number of Cp values";
- 
+
 -  final parameter Real[n+3] deri=
 +  final parameter Real[n+4] deri=
        IBPSA.Utilities.Math.Functions.splineDerivatives(
        x=incAngExt,
 @@ -71,4 +71,8 @@ protected
- 
+
  initial equation
 +  assert(n >= 2, "In " + getInstanceName() +
 +    ": At least 2 data points are required in incAngSurNor, received size(incAngSurNor, 1) = " +
@@ -4832,7 +4834,7 @@ Dimensional and physical formula error: `m_flow_nominal` has type `Modelica.Unit
 
 ```diff
 @@ -6,5 +6,5 @@ model PPM "Test model for the extra property sensor outputting PPM"
- 
+
    parameter Modelica.Units.SI.MassFlowRate m_flow_nominal=
 -    volDyn.V*senPPMTwoPort.tau*3*rho_default
 +    volDyn.V/senPPMTwoPort.tau*3*rho_default
@@ -4869,7 +4871,7 @@ Dimensional and physical formula error: `m_flow_nominal` has type `Modelica.Unit
 +            x_small=m_flow_small)
 +        else
 +          port_b.Xi_outflow)) * (T - TExt);
- 
+
  annotation (defaultComponentName="senHeaFlo",
 ```
 
@@ -4920,7 +4922,7 @@ Dimensional and physical formula error: `m_flow_nominal` has type `Modelica.Unit
          Modelica.Media.Interfaces.PartialCondensingGases);
 -  extends IBPSA.Fluid.BaseClasses.IndexMassFraction(substanceName = "water");
    extends Modelica.Icons.RoundSensor;
- 
+
 +  parameter String substanceName = "water" "Name of species substance";
 +
    Modelica.Blocks.Interfaces.RealOutput X(min=-1e-3,
@@ -4940,7 +4942,7 @@ Dimensional and physical formula error: `m_flow_nominal` has type `Modelica.Unit
    Medium.MassFraction XiVec[Medium.nXi](
      final quantity=Medium.substanceNames[1:Medium.nXi])
      "Mass fraction vector, needed because indexed argument for the operator inStream is not supported";
- 
+
 +initial equation
 +  assert(i_x > 0, "Substance '" + substanceName + "' is not present in medium '"
 +                  + Medium.mediumName + "'.\n"
@@ -4972,7 +4974,7 @@ Like `MassFraction`, `MassFractionTwoPort` explicitly supports measuring the `nX
          Modelica.Media.Interfaces.PartialCondensingGases);
 -  extends IBPSA.Fluid.BaseClasses.IndexMassFraction(substanceName = "water");
    extends Modelica.Icons.RoundSensor;
- 
+
 -  parameter Medium.MassFraction X_start=Medium.X_default[i_x]
 +  parameter String substanceName = "water" "Name of species substance";
 +
@@ -4987,7 +4989,7 @@ Like `MassFraction`, `MassFractionTwoPort` explicitly supports measuring the `nX
      "Mass fraction of the passing fluid"
      annotation (Placement(transformation(
 @@ -23,4 +24,13 @@ model MassFractionTwoPort "Ideal two port mass fraction sensor"
- 
+
  protected
 +  parameter Integer i_x = sum(
 +    if Modelica.Utilities.Strings.isEqual(string1=Medium.substanceNames[i],
@@ -5059,7 +5061,7 @@ Like `MassFraction`, `MassFractionTwoPort` explicitly supports measuring the `nX
 
 ```diff
 @@ -14,6 +14,6 @@ model PPMTwoPort
- 
+
    parameter String substanceName = "CO2" "Name of trace substance";
 -  parameter Real C_start(min=0) = 0
 -    "Initial or guess value of output (= state)"
@@ -5077,7 +5079,7 @@ Like `MassFraction`, `MassFractionTwoPort` explicitly supports measuring the `nX
      annotation (Placement(transformation(extent={{100,-10},{120,10}}),
 @@ -49,5 +50,10 @@ protected
      "Conversion from mass fraction to ppm";
- 
+
 -  Real CMed(min=0, start=C_start, nominal=sum(Medium.C_nominal))=
 +  constant Real sumC_nominal = sum(Medium.C_nominal) "Sum of Medium.C_nominal";
 +
@@ -5114,7 +5116,7 @@ In `Modelica.Media.Interfaces.PartialMedium`, `Medium.temperature_phX(p, h, X)` 
 
 ```diff
 @@ -9,18 +9,28 @@ model RelativeHumidity "Ideal one port relative humidity sensor"
- 
+
  protected
 +  parameter Real s[Medium.nXi](each final unit="1") = {
 +    if Modelica.Utilities.Strings.isEqual(string1=Medium.substanceNames[i],
@@ -5137,13 +5139,13 @@ In `Modelica.Media.Interfaces.PartialMedium`, `Medium.temperature_phX(p, h, X)` 
        h=inStream(port.h_outflow),
 -      X=Xi);
 +      X=Xi));
- 
+
    phi = IBPSA.Utilities.Psychrometrics.Functions.phi_pTX(
      p=port.p,
      T=T,
 -    X_w=Xi[1]);
 +    X_w=s*Xi);
- 
+
  annotation (defaultComponentName="senRelHum",
 ```
 
@@ -5163,7 +5165,7 @@ In `Modelica.Media.Interfaces.PartialMedium`, `Medium.temperature_phX(p, h, X)` 
 ```diff
 @@ -19,5 +19,10 @@ protected
      "Relative humidity to which the sensor is exposed to";
- 
+
 -protected
 +  parameter Real s[Medium.nXi](each final unit="1") = {
 +    if Modelica.Utilities.Strings.isEqual(string1=Medium.substanceNames[i],
@@ -5174,7 +5176,7 @@ In `Modelica.Media.Interfaces.PartialMedium`, `Medium.temperature_phX(p, h, X)` 
    Modelica.Units.SI.Temperature T_a
      "Temperature of the medium flowing from port_a to port_b";
 @@ -36,4 +41,7 @@ protected
- 
+
  initial equation
 +  assert(max(s) > 0.9, "Substance 'water' is not present in medium '"
 +         + Medium.mediumName + "'.\n"
@@ -5183,20 +5185,20 @@ In `Modelica.Media.Interfaces.PartialMedium`, `Medium.temperature_phX(p, h, X)` 
      if initType == Modelica.Blocks.Types.Init.SteadyState then
 @@ -50,13 +58,13 @@ equation
    Xi_a = port_b.Xi_outflow;
- 
+
 -  T_a=Medium.temperature_phX(
 +  T_a = Medium.temperature(state=Medium.setState_phX(
        p=port_a.p,
        h=port_b.h_outflow,
 -      X=Xi_a);
 +      X=Xi_a));
- 
+
    phi_a = IBPSA.Utilities.Psychrometrics.Functions.phi_pTX(
      p=port_a.p,
      T=T_a,
 -    X_w=Xi_a[1]);
 +    X_w=s*Xi_a);
- 
+
    if allowFlowReversal then
 @@ -64,9 +72,9 @@ equation
        p=port_b.p,
@@ -5317,7 +5319,7 @@ This violates conservation of energy, water vapor mass, and trace substance mass
 
 ```diff
 @@ -58,12 +58,7 @@ model HVAC
- 
+
  protected
 -  Sources.MassFlowSource_T bou(
 +  Boundary bou(
@@ -5330,10 +5332,10 @@ This violates conservation of energy, water vapor mass, and trace substance mass
 -    final m_flow=0) "Boundary conditions for HVAC system"
 +    redeclare final package Medium = Medium) "Boundary conditions for HVAC system"
      annotation (Placement(transformation(extent={{0,-10},{-20,10}})));
- 
+
 @@ -79,9 +74,4 @@ protected
      annotation (Placement(transformation(extent={{-80,-10},{-60,10}})));
- 
+
 -  IBPSA.Fluid.FMI.BaseClasses.X_w_toX x_w_toX(
 -    redeclare final package Medium = Medium)
 -    if Medium.nXi > 0 "Conversion from X_w to X"
@@ -5430,7 +5432,7 @@ When `Medium.nXi == 0`, `Adaptors.Inlet` passes `X = zeros(Medium.nX)` to `Mediu
                          T = inlet.forward.T,
 -                        X = if Medium.nXi == 1 then cat(1, {X_w_in_internal}, {1-X_w_in_internal}) else zeros(Medium.nX));
 +                        X = if Medium.nXi == 1 then cat(1, {X_w_in_internal}, {1-X_w_in_internal}) else Medium.X_default);
- 
+
    port_b.C_outflow  = inlet.forward.C;
 ```
 
@@ -5451,7 +5453,7 @@ Instead, `XiSup` and `CSup` (whose names and descriptions were copy-pasted from 
 
 ```diff
 @@ -31,20 +31,21 @@ model ThermalZone
- 
+
  protected
 -  x_i_toX_w x_i_toX(
 -    redeclare final package Medium = Medium)
@@ -5460,7 +5462,7 @@ Instead, `XiSup` and `CSup` (whose names and descriptions were copy-pasted from 
 +    redeclare each final package Medium = Medium)
 +    if Medium.nXi > 0 "Conversion from x_i to X_w"
      annotation (Placement(transformation(extent={{-20,-30},{-40,-10}})));
- 
+
 -  RealVectorExpression XiSup(
 -    final n=Medium.nXi,
 -    final y=inStream(ports[1].Xi_outflow))
@@ -5471,7 +5473,7 @@ Instead, `XiSup` and `CSup` (whose names and descriptions were copy-pasted from 
 -      "Water vapor concentration of supply air"
 +    "Water vapor concentration of inflowing zone air at ports"
      annotation (Placement(transformation(extent={{20,-30},{0,-10}})));
- 
+
 -  RealVectorExpression CSup(
 -    final n=Medium.nC,
 -    final y=inStream(ports[1].C_outflow))
@@ -5482,7 +5484,7 @@ Instead, `XiSup` and `CSup` (whose names and descriptions were copy-pasted from 
 +    if Medium.nC > 0
 +    "Trace substance concentration of inflowing zone air at ports"
      annotation (Placement(transformation(extent={{20,-70},{0,-50}})));
- 
+
 @@ -213,6 +218,4 @@ equation
    connect(heaPorAir, senTemAir.port) annotation (Line(points={{100,-80},{80,-80},
            {72,-80}},          color={191,0,0}));
@@ -5533,7 +5535,7 @@ While `IBPSA.Media.Air.temperature_phX` only indexes `X[1]`, `Medium` is constra
 ```diff
 @@ -22,4 +22,7 @@ protected
      "Internal connector for water vapor concentration in kg/kg total air";
- 
+
 +initial equation
 +  assert(Medium.nXi < 2,
 +    "The medium must have zero or one independent mass fraction Medium.nXi.");
@@ -5541,7 +5543,7 @@ While `IBPSA.Media.Air.temperature_phX` only indexes `X[1]`, `Medium` is constra
    // Conditional connectors
 @@ -29,12 +32,16 @@ equation
    end if;
- 
+
 - T = Medium.temperature_phX(
 -      p=Medium.p_default,
 -      h=h,
@@ -5550,7 +5552,7 @@ While `IBPSA.Media.Air.temperature_phX` only indexes `X[1]`, `Medium` is constra
 +    p=Medium.p_default,
 +    h=h,
 +    X=cat(1, Xi_internal, {1-sum(Xi_internal)}));
- 
+
  annotation (Documentation(revisions="<html>
  <ul>
  <li>
@@ -5587,7 +5589,7 @@ While `IBPSA.Media.Air.temperature_phX` only indexes `X[1]`, `Medium` is constra
    parameter Modelica.Units.SI.PressureDifference dp_nominal(displayUnit="Pa")
 -     = 500 "Pressure drop at nominal mass flow rate";
 +     = 500 "Pressure rise at nominal mass flow rate";
- 
+
    Modelica.Blocks.Interfaces.RealInput dp_in(min=0, final unit="Pa")
 ```
 
@@ -5610,7 +5612,7 @@ While `IBPSA.Media.Air.temperature_phX` only indexes `X[1]`, `Medium` is constra
          m_flow_nominal={0.1, 0.2},
 -        allowFlowReversal(start=false));
 +        allowFlowReversal=false);
- 
+
    annotation (  Documentation(info="<html>
 ```
 
